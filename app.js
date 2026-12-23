@@ -1719,7 +1719,7 @@
     return '<div class="screen" data-screen="parent">' + pBackBar("부모 화면 잠금", false) +
       '<div class="center" style="margin-top:8px"><div class="pin-badge amber">' + ICONS.lock + '</div>' +
       '<h2 class="page-title">부모 화면을 열 수 없어요</h2>' +
-      '<p class="page-sub" data-testid="crypto-blocked-msg">이 환경에서는 잠금 기능을 안전하게 사용할 수 없어요.<br><code>https://sunshinesoso.github.io/daon-concept-study/</code> 주소(HTTPS)로 열거나 Pickle 앱을 최신 버전으로 업데이트해 주세요.<br>아이 학습 화면과 기록은 그대로 쓸 수 있어요.</p></div>' +
+      '<p class="page-sub" data-testid="crypto-blocked-msg">이 환경에서는 잠금 기능을 안전하게 사용할 수 없어요.<br><code>https://sunshinesoso.github.io/daon-study/</code> 주소(HTTPS)로 열거나 Pickle 앱을 최신 버전으로 업데이트해 주세요.<br>아이 학습 화면과 기록은 그대로 쓸 수 있어요.</p></div>' +
       '<button class="btn ghost big" type="button" data-action="parent-back" data-testid="crypto-blocked-back">' + ICONS.back + '홈으로 돌아가기</button></div>';
   }
   function brokenLockHtml() {

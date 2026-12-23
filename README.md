@@ -1,7 +1,7 @@
 # 다온이 개념+매일 학습 (웹앱 · PWA)
 
 다온(예비 초2)이 폰·태블릿·PC 브라우저에서 **앱처럼 설치해** 쓰는 개념+매일 학습 웹앱입니다.
-예정 주소: <https://sunshinesoso.github.io/daon-concept-study/>
+주소: <https://sunshinesoso.github.io/daon-study/>
 
 - **콘텐츠**: 초2-1 수학 6단원 + 초3 영어 준비 4유형, **10단원 206문항** (`question-bank.js`)
   - `concepts.js` — 단원별 ‘한 입 개념’ 카드 + 인라인 SVG
