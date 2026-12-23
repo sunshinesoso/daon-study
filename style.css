@@ -1,0 +1,1141 @@
+/* 매일 학습 — 밝고 단순한 모바일 우선 스타일 (외부 CDN 없음 · 웹폰트는 fonts/ 로컬 woff2 내장) */
+
+/* ---------- v1.7 웹폰트(로컬 woff2 내장): Jua(제목 400) + Pretendard(본문 400/700/800) ----------
+   미니앱은 네트워크가 막혀 있어 외부 CDN(Google Fonts·jsDelivr)을 쓰지 않고
+   fonts/ 폴더의 woff2를 상대경로로 직접 불러온다 → Android·iOS·PC 미리보기에서 똑같이 보인다.
+   - Jua-Regular.woff2      : Jua 1.001 (Copyright 2018 The Jua Project Authors, SIL OFL 1.1)
+                              @fontsource/jua 5.3.1 korean subset — Jua 원본 글리프 전체(한글 2,367자 + 기본 라틴)
+   - Pretendard-*.woff2     : Pretendard 1.3.9 (Copyright (c) 2021 Kil Hyung-jin, SIL OFL 1.1) static woff2
+                              Regular(400) / Bold(700) / ExtraBold(800)
+   라이선스 원문: scratch/daon_font_apply/licenses/OFL-Jua.txt · OFL-Pretendard.txt */
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/Pretendard-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/Pretendard-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard";
+  src: url("fonts/Pretendard-ExtraBold.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Jua";
+  src: url("fonts/Jua-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg: #f4f7ff;
+  --card: #ffffff;
+  --ink: #172033;
+  --ink-soft: #33405a;
+  --muted: #5f6b84;
+  --line: #e1e8f5;
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --primary-soft: #e8f0ff;
+  --green: #16a34a;
+  --green-dark: #15803d;
+  --green-soft: #e7f8ee;
+  --red: #dc2626;
+  --red-soft: #fdecec;
+  --red-line: #ef4444;
+  --amber: #b45309;
+  --amber-soft: #fff4e0;
+  --violet: #6d28d9;
+  --violet-soft: #f0e9ff;
+  --radius: 20px;
+  --shadow: 0 6px 20px rgba(23, 32, 51, 0.07);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+  -webkit-text-size-adjust: 100%;
+}
+
+body { min-height: 100vh; }
+
+h1, h2, h3, h4 { margin: 0; line-height: 1.3; }
+h1, h2, .title-font { font-family: Jua, Pretendard, "Apple SD Gothic Neo", system-ui, sans-serif; font-weight: 400; }
+p { margin: 0; }
+
+button, select, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+
+.ic { width: 22px; height: 22px; flex: none; }
+.ic-sm { width: 18px; height: 18px; }
+.ic-lg { width: 30px; height: 30px; }
+
+.app-shell {
+  max-width: 720px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: env(safe-area-inset-top) 16px calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+}
+
+.screen { animation: fade 0.18s ease; }
+@keyframes fade { from { opacity: 0.4; } to { opacity: 1; } }
+
+/* ---------- 공통 카드/버튼 ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card + .card { margin-top: 12px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  font-weight: 700;
+  font-size: 17px;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-dark); }
+.btn.primary:disabled { background: #b9c8ee; color: #f3f6ff; }
+.btn.soft { background: var(--primary-soft); color: var(--primary-dark); }
+.btn.ghost { background: #fff; color: var(--ink-soft); border: 1.5px solid var(--line); }
+.btn.big { width: 100%; min-height: 54px; font-size: 18px; }
+.btn.small { min-height: 44px; padding: 8px 14px; font-size: 16px; border-radius: 14px; }
+.btn.danger { background: var(--red-soft); color: var(--red); }
+
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.space { justify-content: space-between; }
+.grow { flex: 1; min-width: 0; }
+
+/* ---------- 부모 화면 다온 프로필 ---------- */
+.child-avatar {
+  width: 58px; height: 58px; border-radius: 20px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.child-avatar .ic { width: 30px; height: 30px; }
+.child-avatar.daon { background: #ffe9f2; color: #db2777; }
+
+/* ---------- 앱 상단 ---------- */
+.app-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 14px 0 10px;
+}
+.app-brand { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }
+.app-brand .mini-avatar {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #ffe9f2; color: #db2777;
+}
+.app-brand .mini-avatar .ic { width: 18px; height: 18px; }
+.brand-title {
+  font-family: Jua, Pretendard, "Apple SD Gothic Neo", sans-serif; font-weight: 400;
+  font-size: 19px; color: var(--ink); letter-spacing: -0.2px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.mini-avatar.daon { background: #ffe9f2; color: #db2777; }
+.mini-avatar .ic { width: 18px; height: 18px; }
+.date-label { color: var(--muted); font-size: 15px; font-weight: 600; }
+.parent-entry-btn {
+  width: auto; flex: none; min-height: 44px; min-width: 44px;
+  padding: 7px 12px; font-size: 15px; border-radius: 999px; white-space: nowrap;
+}
+.parent-entry-btn .ic { width: 18px; height: 18px; }
+
+.page-title { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 28px; margin: 6px 0 4px; }
+.page-sub { color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+.section-title { font-size: 19px; font-weight: 800; margin: 18px 0 10px; }
+
+/* ---------- 홈 ---------- */
+.hero-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);
+  color: #fff; border-radius: 24px; padding: 20px; box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
+}
+.hero-card .eyebrow { font-size: 14px; color: #ffffff; font-weight: 700; }
+.hero-card h2 { font-size: 25px; margin: 4px 0; }
+.hero-card .muted { color: #f0f5ff; font-size: 14px; }
+.ring {
+  width: 64px; height: 64px; border-radius: 50%; flex: none;
+  border: 6px solid rgba(255, 255, 255, 0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 16px; background: rgba(255, 255, 255, 0.12);
+}
+.progress-card { margin-top: 14px; }
+.bar { height: 12px; border-radius: 999px; background: #e8eefb; overflow: hidden; margin: 10px 0 8px; }
+.bar .fill { height: 100%; border-radius: 999px; background: var(--green); transition: width 0.3s ease; }
+.bar.blue .fill { background: var(--primary); }
+.bar.red .fill { background: var(--red-line); }
+
+.task-list { display: flex; flex-direction: column; gap: 12px; }
+.task-card { display: flex; gap: 14px; align-items: flex-start; }
+.task-icon {
+  width: 50px; height: 50px; border-radius: 16px; flex: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.task-icon.math { background: #e3f1ff; color: #1d4ed8; }
+.task-icon.english { background: #f0e9ff; color: #6d28d9; }
+.task-icon.test { background: #fff4e0; color: #b45309; }
+.task-body { flex: 1; min-width: 0; }
+.task-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.subject-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 800;
+}
+.subject-chip.math { background: #e3f1ff; color: #1d4ed8; }
+.subject-chip.english { background: #f0e9ff; color: #6d28d9; }
+.subject-chip.test { background: #fff4e0; color: #b45309; }
+.task-title { font-size: 18px; font-weight: 800; margin: 6px 0 2px; }
+.task-sub { color: var(--muted); font-size: 14px; }
+.task-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.check-toggle {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 48px; min-width: 48px; padding: 8px 14px;
+  border-radius: 16px; border: 1.5px solid var(--line); background: #fff;
+  font-weight: 700; font-size: 16px; color: var(--muted);
+}
+.check-toggle.done { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+.check-toggle .check-box {
+  width: 22px; height: 22px; border-radius: 7px; border: 2px solid currentColor;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.check-toggle.done .check-box { background: var(--green); border-color: var(--green); color: #fff; }
+.check-toggle .check-box .ic { width: 14px; height: 14px; }
+.rest-card { text-align: center; padding: 30px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.rest-icon { width: 64px; height: 64px; border-radius: 50%; background: #fff4e0; color: #d97706; display: flex; align-items: center; justify-content: center; }
+.rest-card h3 { font-size: 22px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; }
+.rest-card p { color: var(--muted); }
+
+/* ---------- 문제 풀이 ---------- */
+.session-top { display: flex; align-items: center; gap: 10px; padding: 14px 0 10px; }
+.icon-btn {
+  width: 46px; height: 46px; border-radius: 16px; flex: none;
+  background: #fff; border: 1.5px solid var(--line);
+  display: inline-flex; align-items: center; justify-content: center; color: var(--ink-soft);
+}
+.session-subject { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.session-subject strong { font-size: 14.5px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere; word-break: keep-all; }
+.timer {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-weight: 800; font-size: 16px; color: var(--primary-dark);
+  background: var(--primary-soft); padding: 8px 12px; border-radius: 999px;
+  font-variant-numeric: tabular-nums; flex: none;
+}
+.question-card { padding: 18px; }
+.q-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.q-counter { font-weight: 800; color: var(--primary-dark); font-size: 16px; }
+.badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.badge {
+  display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px;
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.badge.level { background: var(--primary-soft); color: var(--primary-dark); }
+.badge.tag { background: #f1f4fa; color: var(--ink-soft); }
+.badge.retry { background: var(--amber-soft); color: var(--amber); }
+.badge.weak { background: var(--red-soft); color: #b91c1c; }
+.q-text { font-size: 21px; font-weight: 800; line-height: 1.45; margin: 14px 0 16px; word-break: keep-all; overflow-wrap: anywhere; }
+.choices { display: flex; flex-direction: column; gap: 10px; }
+.choice {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  min-height: 56px; padding: 10px 14px; text-align: left;
+  background: #fff; border: 2px solid var(--line); border-radius: 16px;
+  font-size: 18px; font-weight: 700; color: var(--ink);
+  transition: border-color 0.12s ease, background 0.12s ease, transform 0.06s ease;
+}
+.choice:active { transform: scale(0.985); }
+.choice .choice-num {
+  width: 30px; height: 30px; border-radius: 10px; flex: none;
+  background: #eef3fd; color: var(--primary-dark);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px;
+}
+.choice .choice-text { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: keep-all; }
+.choice.selected { border-color: var(--primary); background: var(--primary-soft); }
+.choice.correct { border-color: var(--green); background: var(--green); color: #fff; }
+.choice.correct .choice-num { background: rgba(255, 255, 255, 0.25); color: #fff; }
+.choice.wrong { border-color: var(--red-line); background: var(--red-soft); color: #b91c1c; }
+.choice.wrong .choice-num { background: #fbd5d5; color: var(--red); }
+.choice.dim { opacity: 0.66; }
+.choice .choice-mark { flex: none; display: inline-flex; }
+
+.feedback {
+  display: flex; align-items: center; gap: 10px; margin-top: 14px;
+  padding: 12px 14px; border-radius: 16px; font-weight: 800; font-size: 17px;
+}
+.feedback.correct { background: var(--green-soft); color: var(--green-dark); }
+.feedback.wrong { background: var(--red-soft); color: #b91c1c; }
+.explanation {
+  margin-top: 10px; padding: 14px; border-radius: 16px;
+  background: #f6f8fd; border: 1px solid var(--line);
+}
+.expl-label { font-size: 13px; font-weight: 800; color: var(--muted); margin-bottom: 4px; }
+.explanation p { font-size: 16px; color: var(--ink-soft); word-break: keep-all; overflow-wrap: anywhere; }
+.question-card .btn.big { margin-top: 16px; }
+
+/* ---------- 결과 ---------- */
+.result-card { text-align: center; padding: 26px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.result-icon { width: 72px; height: 72px; border-radius: 50%; background: #fff4e0; color: #d97706; display: flex; align-items: center; justify-content: center; }
+.result-icon .ic { width: 36px; height: 36px; }
+.result-card h2 { font-size: 26px; }
+.result-score { font-size: 22px; font-weight: 700; color: var(--muted); }
+.result-score strong { font-size: 44px; color: var(--green); font-family: Jua, Pretendard, sans-serif; font-weight: 400; }
+.encourage { font-size: 17px; font-weight: 700; color: var(--ink-soft); }
+.level-table { width: 100%; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.level-row { display: grid; grid-template-columns: 48px 1fr 62px; align-items: center; gap: 10px; font-size: 15px; font-weight: 700; }
+.level-row .bar { margin: 0; height: 10px; }
+.level-row.total { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 2px; }
+.result-actions { display: flex; gap: 10px; width: 100%; margin-top: 14px; flex-wrap: wrap; }
+.result-actions .btn { flex: 1; }
+
+/* ---------- 오답노트 ---------- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: #fff; font-weight: 700; font-size: 15px; color: var(--ink-soft);
+  white-space: nowrap;
+}
+.chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.wrong-list { display: flex; flex-direction: column; gap: 12px; margin-top: 12px; }
+.wrong-card .wrong-q { font-size: 17px; font-weight: 700; margin: 10px 0 12px; word-break: keep-all; overflow-wrap: anywhere; }
+.wrong-card .btn { width: 100%; }
+.empty-card { text-align: center; padding: 34px 18px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.empty-icon { width: 64px; height: 64px; border-radius: 50%; background: var(--green-soft); color: var(--green); display: flex; align-items: center; justify-content: center; }
+.empty-card h3 { font-size: 20px; }
+.empty-card p { color: var(--muted); font-size: 15px; }
+.resolved-box { margin-top: 16px; }
+.resolved-box summary { min-height: 44px; display: flex; align-items: center; gap: 6px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.resolved-item { padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.resolved-item strong { color: var(--ink-soft); }
+
+/* ---------- 리포트 ---------- */
+.report-row { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 10px; padding: 7px 0; font-size: 15px; }
+.report-row .day { font-weight: 800; color: var(--ink-soft); }
+.report-row .bar { margin: 0; height: 10px; }
+.report-row .rate { font-weight: 700; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report-row .rate.none { color: #64708a; font-weight: 600; }
+.weak-row { padding: 10px 0; border-top: 1px solid var(--line); }
+.weak-row:first-child { border-top: none; padding-top: 0; }
+.weak-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.weak-name { font-weight: 800; font-size: 16px; }
+.weak-stat { font-size: 14px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat-box { background: #f6f8fd; border-radius: 16px; padding: 12px; text-align: center; }
+.stat-box strong { display: block; font-size: 22px; color: var(--primary-dark); font-family: Jua, Pretendard, sans-serif; font-weight: 400; }
+.stat-box span { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* ---------- 부모 ---------- */
+.parent-grid { display: flex; flex-direction: column; gap: 12px; }
+.child-stat-card .child-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.child-stat-card .child-head strong { font-size: 19px; }
+.unit-selects { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.unit-selects label { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+.unit-selects label span { width: 42px; flex: none; color: var(--ink-soft); }
+.select {
+  flex: 1; min-width: 0; min-height: 48px; padding: 8px 12px;
+  border: 1.5px solid var(--line); border-radius: 14px; background: #fff;
+  font-weight: 700; font-size: 16px; color: var(--ink);
+}
+.io-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.io-row .btn { flex: 1; }
+.file-btn { position: relative; overflow: hidden; }
+.privacy-note { display: flex; gap: 8px; align-items: flex-start; background: var(--green-soft); color: var(--green-dark); border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+
+/* ---------- 하단 내비게이션 ---------- */
+.bottom-nav {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: 0; width: 100%; max-width: 720px;
+  background: rgba(255, 255, 255, 0.96);
+  border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  z-index: 20;
+  backdrop-filter: blur(8px);
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  min-height: 56px; min-width: 48px; border-radius: 14px; color: var(--muted); font-size: 12.5px; font-weight: 700;
+}
+.nav-btn.active { color: var(--primary-dark); background: var(--primary-soft); }
+.nav-btn .ic { width: 24px; height: 24px; }
+
+/* ---------- 토스트 / 모달 ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(88px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  background: #172033; color: #fff; padding: 12px 18px; border-radius: 999px;
+  font-size: 15px; font-weight: 700; z-index: 40; max-width: calc(100vw - 32px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2); text-align: center;
+}
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+  display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+}
+.modal {
+  background: #fff; border-radius: 24px; padding: 22px; width: 100%; max-width: 420px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25); display: flex; flex-direction: column; gap: 10px;
+}
+.modal h3 { font-size: 20px; }
+.modal p { color: var(--muted); font-size: 16px; word-break: keep-all; }
+.modal-actions { display: flex; gap: 10px; margin-top: 8px; }
+.modal-actions .btn { flex: 1; }
+
+/* ---------- 넓은 화면 대응 (html[data-wide]) ---------- */
+@media (min-width: 720px) {
+  html[data-wide] .app-shell { padding-top: 8px; }
+  html[data-wide] .task-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-wide] .task-card { margin-top: 0; }
+  html[data-wide] .wrong-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-wide] .parent-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html[data-wide] .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 374px) {
+  html, body { font-size: 16px; }
+  .q-text { font-size: 19px; }
+  .hero-card h2 { font-size: 22px; }
+  .brand-title { font-size: 17px; }
+  .parent-entry-btn { padding: 7px 10px; font-size: 14px; }
+  .btn { padding: 10px 14px; }
+}
+
+/* ============================================================ v1.4 2-1: 부모 탭 PIN 잠금 화면 */
+.center { text-align: center; }
+.back-bar { display: flex; align-items: center; gap: 10px; padding: 14px 0 6px; }
+.back-bar .bar-title { font-weight: 800; font-size: 17px; color: var(--ink-soft); }
+.set-at-line { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: var(--muted); }
+
+.pin-badge {
+  width: 76px; height: 76px; border-radius: 26px; margin: 8px auto 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--primary-soft); color: var(--primary-dark);
+  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.14);
+}
+.pin-badge.green { background: var(--green-soft); color: var(--green-dark); box-shadow: 0 10px 24px rgba(22, 163, 74, 0.12); }
+.pin-badge.amber { background: var(--amber-soft); color: var(--amber); box-shadow: 0 10px 24px rgba(180, 83, 9, 0.10); }
+.pin-badge .ic { width: 38px; height: 38px; }
+
+.dots { display: flex; justify-content: center; gap: 14px; padding: 6px 0; }
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid #b9c8ee; background: #fff; }
+.dot.filled { background: var(--primary); border-color: var(--primary); }
+.dot.focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+
+.pin-field { margin-top: 12px; }
+.pin-field:first-child { margin-top: 0; }
+.pin-field label { display: block; font-weight: 800; font-size: 15px; margin-bottom: 6px; color: var(--ink-soft); }
+.pin-box {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  min-height: 56px; padding: 8px 14px; border-radius: 16px;
+  border: 2px solid var(--line); background: #fff;
+}
+.pin-box.active { border-color: var(--primary); background: var(--primary-soft); }
+.pin-box.ok { border-color: var(--green); background: var(--green-soft); }
+.pin-box .dots { padding: 0; gap: 12px; margin: 0 auto; }
+.pin-box .pin-state { display: inline-flex; align-items: center; gap: 5px; font-size: 13.5px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+.pin-box.ok .pin-state { color: var(--green-dark); }
+.pin-box .code-input {
+  flex: 1; min-width: 0; width: 100%; min-height: 44px; border: none; outline: none; background: transparent;
+  text-align: center; font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 24px; font-weight: 800; letter-spacing: 3px; color: var(--ink);
+}
+.pin-box .code-input::placeholder { color: #9aa6bd; letter-spacing: 3px; }
+.pin-box input.adult-input {
+  flex: 1; min-width: 0; width: 100%; min-height: 44px; border: none; outline: none; background: transparent;
+  text-align: center; font-size: 24px; font-weight: 800; color: var(--ink); letter-spacing: 1px;
+}
+
+.adult-problem { text-align: center; font-family: Jua, Pretendard, sans-serif; font-size: 34px; color: var(--ink); margin: 4px 0 12px; }
+
+.hint-row { display: flex; align-items: flex-start; gap: 6px; margin-top: 10px; font-size: 14px; color: var(--muted); }
+.hint-row .ic { width: 17px; height: 17px; margin-top: 2px; }
+.hint-row.ok { color: var(--green-dark); font-weight: 700; }
+
+.privacy-note .ic, .soft-note .ic, .warn-note .ic { width: 18px; height: 18px; margin-top: 2px; }
+.soft-note { display: flex; gap: 8px; align-items: flex-start; background: var(--primary-soft); color: var(--primary-dark); border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
+.warn-note { display: flex; gap: 8px; align-items: flex-start; background: var(--amber-soft); color: var(--amber); border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 700; }
+.warn-note .ic { flex: none; }
+
+.alert { display: flex; align-items: flex-start; gap: 10px; border-radius: 16px; padding: 12px 14px; font-weight: 800; font-size: 15.5px; margin-top: 14px; }
+.alert.error { background: var(--red-soft); color: #b91c1c; }
+.alert.lock { background: var(--amber-soft); color: var(--amber); }
+.alert .ic { width: 22px; height: 22px; margin-top: 1px; flex: none; }
+.alert small { display: block; font-size: 13.5px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
+.alert .timer-big { font-size: 24px; font-weight: 800; letter-spacing: -0.3px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+.alert small.lock-escalate { margin-top: 8px; padding-top: 7px; border-top: 1.5px dashed rgba(180, 83, 9, 0.35); font-weight: 800; }
+
+.attempt-pill { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 800; white-space: nowrap; flex: none; }
+.attempt-row { flex-wrap: wrap; row-gap: 2px; }
+.attempt-row .muted { white-space: nowrap; }
+.attempt-pill.warn { background: var(--red-soft); color: #b91c1c; }
+.attempt-pill.info { background: var(--primary-soft); color: var(--primary-dark); }
+.alert .attempt-pill.warn { background: #fff; border: 1.5px solid #f3b5b5; margin-top: 4px; }
+
+.keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.key {
+  min-height: 58px; min-width: 44px; border-radius: 18px;
+  background: #fff; border: 1.5px solid var(--line);
+  font-size: 24px; font-weight: 800; color: var(--ink);
+  display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(23, 32, 51, 0.04);
+}
+.key:active { transform: scale(0.97); }
+.key.util { font-size: 15px; font-weight: 800; color: var(--ink-soft); background: #f6f8fd; }
+.key:disabled, .key.disabled { background: #f1f4fa; border-color: #e7ecf6; color: #a3aec2; box-shadow: none; }
+.key .ic { width: 24px; height: 24px; }
+.key-spacer { min-height: 58px; }
+
+.link-btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 48px; margin-top: 10px; padding: 8px 12px;
+  border-radius: 16px; color: var(--primary-dark); font-weight: 800; font-size: 15.5px;
+  background: transparent;
+}
+.link-btn .ic { width: 19px; height: 19px; }
+
+.code-box { border: 2px dashed #b9c8ee; border-radius: 18px; background: #f8faff; padding: 16px 12px; text-align: center; margin-top: 4px; }
+.code-box .code-label { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); letter-spacing: 0.2px; }
+.code-box .code-value {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 34px; font-weight: 800; letter-spacing: 3px; color: var(--ink);
+  margin: 4px 0 2px; white-space: nowrap;
+}
+.code-box .code-note { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+.check-row {
+  display: flex; align-items: center; gap: 10px; min-height: 52px;
+  padding: 8px 12px; border-radius: 16px; background: #fff; border: 1.5px solid var(--line);
+  font-weight: 800; font-size: 16px; margin-top: 14px;
+}
+.check-row .check-box {
+  width: 26px; height: 26px; border-radius: 8px; border: 2px solid #b9c8ee;
+  display: inline-flex; align-items: center; justify-content: center; color: transparent; flex: none; background: #fff;
+}
+.check-row.checked .check-box { background: var(--primary); border-color: var(--primary); color: #fff; }
+.check-row .check-box .ic { width: 16px; height: 16px; }
+
+.steps { display: flex; align-items: center; gap: 6px; margin: 2px 0 12px; }
+.step {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px;
+  font-size: 12.5px; font-weight: 800; color: var(--muted);
+  padding: 7px 8px; border-radius: 12px; background: #fff; border: 1.5px solid var(--line);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.step .num { width: 20px; height: 20px; border-radius: 50%; flex: none; display: inline-flex; align-items: center; justify-content: center; background: #eef3fd; color: var(--primary-dark); font-size: 12px; font-weight: 800; }
+.step .num .ic { width: 12px; height: 12px; }
+.step.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+.step.active .num { background: var(--primary); color: #fff; }
+.step.done { border-color: var(--green); background: var(--green-soft); color: var(--green-dark); }
+.step.done .num { background: var(--green); color: #fff; }
+
+.lock-toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.lock-toolbar .btn { flex: 1 1 auto; }
+.lock-toolbar .btn.wide { flex-basis: 100%; }
+.lock-toolbar .btn .ic { width: 20px; height: 20px; }
+
+.adult-notice {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: var(--amber-soft); color: #8a3f06; border: 2px solid #f3c67a; border-radius: 18px;
+  padding: 13px 15px; margin: 0 0 10px; font-size: 15px; font-weight: 700;
+}
+.adult-notice .ic { width: 26px; height: 26px; margin-top: 1px; color: var(--amber); flex: none; }
+.adult-notice strong { display: block; font-size: 17.5px; font-weight: 900; line-height: 1.35; color: var(--amber); }
+.adult-notice span { display: block; margin-top: 2px; color: #7a3a07; }
+.adult-notice small { display: block; margin-top: 4px; font-size: 13px; font-weight: 700; color: #96601e; }
+
+.step-heading { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.last-resort-head { display: flex; gap: 10px; align-items: flex-start; }
+.last-resort-head .ic { width: 22px; height: 22px; margin-top: 1px; color: var(--amber); flex: none; }
+.last-resort-head strong { display: block; font-size: 16.5px; font-weight: 800; color: var(--ink-soft); line-height: 1.35; }
+.last-resort-head p { margin-top: 2px; }
+
+@media (max-width: 374px) {
+  .page-title { font-size: 26px; }
+  .code-box .code-value { font-size: 31px; letter-spacing: 2px; }
+  .step { font-size: 12px; padding: 6px 6px; }
+  .link-btn { font-size: 14px; }
+  .privacy-note, .soft-note, .warn-note { font-size: 13.5px; }
+  .adult-notice { font-size: 14px; padding: 12px 13px; gap: 10px; }
+  .adult-notice strong { font-size: 16px; }
+  .pin-box .code-input { font-size: 22px; letter-spacing: 2px; }
+}
+
+/* ============================================================ v1.5: 한 입 개념 카드 + 3단계 학습 흐름 */
+.flow-steps { display: flex; align-items: center; gap: 4px; margin: 0 0 12px; }
+.flow-step {
+  flex: 1 1 0; min-width: 0; min-height: 36px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 6px 4px; border-radius: 12px; background: #fff;
+  border: 1.5px solid var(--line); color: var(--muted);
+  font-size: 12.5px; font-weight: 800; white-space: nowrap;
+}
+.flow-step .num {
+  width: 19px; height: 19px; border-radius: 50%; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #eef3fd; color: var(--primary-dark); font-size: 11.5px; font-weight: 800;
+}
+.flow-step.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary-dark); }
+.flow-step.active .num { background: var(--primary); color: #fff; }
+.flow-arrow { color: #b9c8ee; font-weight: 800; flex: none; }
+
+.concept-screen { padding-bottom: 8px; }
+.concept-heading { padding: 2px 2px 10px; }
+.concept-heading h2 { font-size: 26px; }
+.concept-heading p { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+
+.concept-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; margin: 0 -2px; }
+.concept-tabs::-webkit-scrollbar { display: none; }
+.concept-tab {
+  flex: none; display: inline-flex; align-items: center;
+  min-height: 44px; padding: 8px 14px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: #fff;
+  font-weight: 800; font-size: 14.5px; color: var(--ink-soft); white-space: nowrap;
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+}
+.concept-tab:active { transform: scale(0.97); }
+.concept-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.concept-card { padding: 20px 18px; overflow-wrap: anywhere; }
+.concept-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.concept-title {
+  font-family: Jua, Pretendard, "Apple SD Gothic Neo", sans-serif; font-weight: 400;
+  font-size: 27px; line-height: 1.25; margin: 8px 0 2px;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-visual {
+  margin: 14px 0 0; padding: 8px 8px 6px;
+  background: #f7faff; border: 1.5px solid #dbe7fb; border-radius: 18px;
+}
+.concept-visual svg { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 12px; }
+.concept-visual-cap {
+  margin: 8px 4px 2px; text-align: center;
+  font-size: 13.5px; font-weight: 700; line-height: 1.45; color: var(--muted);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-intro {
+  margin: 16px 0 0; padding: 14px 15px;
+  background: #f0f6ff; border-radius: 16px;
+  font-size: 17px; font-weight: 600; line-height: 1.65; color: var(--ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-block { margin-top: 18px; }
+.concept-block-title { font-size: 15px; font-weight: 800; margin: 0 0 8px; letter-spacing: -0.1px; }
+.concept-block.core .concept-block-title { color: var(--primary-dark); }
+.concept-block.concept-steps .concept-block-title { color: #4338ca; }
+.concept-block.keys {
+  background: #eef7ff; border: 1.5px solid #cfe2ff; border-radius: 16px; padding: 12px 14px;
+}
+.concept-block.keys .concept-block-title { color: #1d4ed8; margin-bottom: 6px; }
+.concept-keys-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.concept-keys-list li {
+  position: relative; padding-left: 22px;
+  font-size: 15.5px; font-weight: 700; line-height: 1.5; color: #1e3a8a;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-keys-list li::before {
+  content: "✓"; position: absolute; left: 2px; top: 0;
+  font-size: 14px; font-weight: 800; color: var(--primary);
+}
+.concept-block.examples .concept-block-title { color: var(--green-dark); }
+.concept-core-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.concept-core-list li {
+  position: relative; padding-left: 16px;
+  font-size: 16.5px; font-weight: 600; line-height: 1.65; color: var(--ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-core-list li::before {
+  content: ""; position: absolute; left: 3px; top: 11px;
+  width: 6px; height: 6px; border-radius: 50%; background: var(--primary);
+}
+.concept-block.concept-steps {
+  display: block; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px; padding: 14px;
+}
+.concept-block.concept-steps .concept-block-title { margin-bottom: 10px; }
+.concept-steps-list {
+  margin: 0; padding: 0; list-style: none; counter-reset: cstep;
+  display: flex; flex-direction: column; gap: 9px;
+}
+.concept-steps-list li {
+  counter-increment: cstep; position: relative; padding-left: 32px;
+  font-size: 16px; font-weight: 600; line-height: 1.55; color: var(--ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-steps-list li::before {
+  content: counter(cstep); position: absolute; left: 0; top: 1px;
+  width: 23px; height: 23px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--primary); color: #fff; font-size: 12.5px; font-weight: 800;
+}
+.concept-ex-list { display: flex; flex-direction: column; gap: 10px; }
+.concept-ex { background: #f6f8fd; border-radius: 16px; padding: 12px 14px; }
+.concept-ex-q {
+  display: flex; align-items: flex-start; gap: 8px;
+  font-size: 15.5px; font-weight: 700; color: var(--ink-soft);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-ex-steps { margin: 8px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.concept-ex-steps li { font-size: 14.5px; font-weight: 600; line-height: 1.5; color: var(--ink-soft); word-break: keep-all; overflow-wrap: anywhere; }
+.ex-tag {
+  flex: none; display: inline-flex; align-items: center; margin-top: 1px;
+  padding: 2px 8px; border-radius: 999px;
+  background: #e3f1ff; color: #1d4ed8; font-size: 12px; font-weight: 800; white-space: nowrap;
+}
+.concept-ex-a {
+  margin-top: 6px; font-size: 18px; font-weight: 800; color: var(--ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-ex-a::before { content: "→ "; color: var(--green-dark); }
+.concept-block.trap {
+  background: var(--amber-soft); border-radius: 16px; padding: 12px 14px;
+}
+.concept-block.trap .concept-block-title { color: var(--amber); margin-bottom: 4px; }
+.concept-trap-text {
+  font-size: 16px; font-weight: 600; line-height: 1.65; color: #7a3a07;
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-actions { margin-top: 16px; }
+.concept-actions .btn.big { box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22); }
+.concept-foot-note { text-align: center; color: var(--muted); font-size: 13.5px; margin-top: 10px; word-break: keep-all; }
+.concept-foot-note strong { color: var(--ink-soft); }
+
+/* 문제 풀이 화면 위 '개념 다시 보기' 버튼 */
+.session-tools { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; }
+.concept-review-btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-height: 44px; min-width: 44px; padding: 8px 14px;
+  border-radius: 14px; background: #fff; border: 1.5px solid var(--line);
+  color: var(--primary-dark); font-weight: 800; font-size: 15px; white-space: nowrap;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.concept-review-btn:active { transform: scale(0.97); }
+.concept-review-btn .ic { width: 19px; height: 19px; }
+.session-tools-hint { color: var(--muted); font-size: 13px; font-weight: 600; text-align: right; }
+
+/* 개념 다시 보기 시트 */
+.concept-sheet-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex; align-items: flex-end; justify-content: center;
+}
+.concept-sheet {
+  width: 100%; max-width: 560px; max-height: 88vh;
+  background: var(--bg); border-radius: 24px 24px 0 0;
+  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.22);
+  display: flex; flex-direction: column; overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  animation: sheetUp 0.2s ease;
+}
+@keyframes sheetUp { from { transform: translateY(24px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.concept-sheet-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 16px 8px;
+}
+.concept-sheet-head strong { font-size: 18px; }
+.concept-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding: 0 16px 12px; }
+.concept-sheet-body .concept-card { box-shadow: none; }
+.concept-sheet-foot { flex: none; padding: 10px 16px 14px; background: var(--bg); }
+
+@media (min-width: 640px) {
+  .concept-sheet-backdrop { align-items: center; padding: 20px; }
+  .concept-sheet { border-radius: 24px; max-height: 86vh; }
+}
+@media (max-width: 374px) {
+  .flow-step { font-size: 11.5px; padding: 6px 2px; gap: 4px; }
+  .concept-title { font-size: 24px; }
+  .concept-core-list li { font-size: 16px; }
+  .concept-intro { font-size: 16px; padding: 12px 13px; }
+  .concept-visual-cap { font-size: 12.5px; }
+  .session-tools-hint { display: none; }
+}
+
+/* ---------- v1.6 80% 통과 게이트 · 약점 보강 ---------- */
+.weak-boost {
+  margin: 10px 0 14px; padding: 14px; border-radius: 20px;
+  background: #fff7e6; border: 2px solid #f2b84b;
+  box-shadow: 0 6px 18px rgba(180, 83, 9, 0.10);
+}
+.weak-boost-head { margin-bottom: 10px; }
+.weak-boost-kicker {
+  display: inline-block; font-size: 13px; font-weight: 800; color: #7c3a06;
+  background: #ffe7bf; border-radius: 999px; padding: 3px 10px;
+}
+.weak-boost-head h2 { font-size: 21px; color: #7c3a06; margin-top: 6px; }
+.weak-boost-head p { color: #6b3a0d; font-size: 14px; font-weight: 600; margin-top: 2px; }
+.weak-cards { display: flex; flex-direction: column; gap: 10px; }
+.weak-card { background: #ffffff; border: 1.5px solid #f3cf8a; border-radius: 16px; padding: 12px 13px; min-width: 0; }
+.weak-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.weak-card-num {
+  flex: none; width: 24px; height: 24px; border-radius: 8px; background: #ffd591; border: 1.5px solid #e59a2f; color: #7c3a06;
+  font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center;
+}
+.weak-card-name { font-size: 16.5px; color: #172033; overflow-wrap: anywhere; }
+.weak-card-lines { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 5px; }
+.weak-card-lines li { font-size: 15.5px; color: #1f2a44; line-height: 1.5; overflow-wrap: anywhere; }
+.weak-card-lines li::marker { color: #b45309; font-weight: 800; }
+.weak-easy-note { margin-top: 8px; font-size: 14px; font-weight: 700; color: #7c3a06; }
+
+/* ---------- v1.8 약점 보강 카드 — 소주제 개념 그림(skill-diagrams.js) ---------- */
+.weak-card-diagram { margin: 6px 0 6px; padding: 6px; background: #f7faff; border: 1.5px solid #dbe7fb; border-radius: 14px; overflow: hidden; }
+.weak-card-diagram svg { display: block; width: 100%; height: auto; }
+.weak-card-cap { margin: 0 0 8px; font-size: 13px; font-weight: 700; color: #5f6b84; text-align: center; word-break: keep-all; line-height: 1.45; }
+
+.badge.weakboost { background: #fff0cf; color: #7c3a06; }
+.badge.again { background: var(--violet-soft); color: var(--violet); }
+.badge.done { background: var(--green-soft); color: var(--green-dark); }
+
+.together-note, .bonus-note-line {
+  display: flex; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 12px 14px;
+  border-radius: 16px; font-size: 14.5px; font-weight: 700; line-height: 1.45;
+}
+.together-note { background: #fff4e0; border: 1.5px solid #f2b84b; color: #7c3a06; }
+.bonus-note-line { background: var(--violet-soft); border: 1.5px solid #cdb8f5; color: #4c1d95; }
+.together-note .ic, .bonus-note-line .ic { width: 20px; height: 20px; margin-top: 1px; }
+
+.gate-result {
+  margin: 10px 0 12px; padding: 14px; border-radius: 18px;
+  background: #f8fafc; border: 1.5px solid var(--line);
+}
+.gate-scope { font-size: 14px; font-weight: 800; color: var(--ink-soft); margin-bottom: 8px; text-align: center; }
+.gate-slots-row { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.gate-slots { display: flex; gap: 8px; justify-content: center; }
+.gate-slot {
+  width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+}
+.gate-slot .ic { width: 22px; height: 22px; }
+.gate-slot.filled { background: var(--green); color: #ffffff; }
+.gate-slot.empty { background: #ffffff; border: 2px dashed #c3cfe3; }
+.gate-passline { font-size: 13px; font-weight: 700; color: var(--muted); }
+.gate-verdict {
+  margin-top: 10px; padding: 10px 12px; border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; text-align: center;
+}
+.gate-verdict strong { font-size: 18px; }
+.gate-verdict span { font-size: 14.5px; font-weight: 700; }
+.gate-verdict.pass { background: var(--green-soft); color: var(--green-dark); border: 1.5px solid #86d9a4; }
+.gate-verdict.retry { background: var(--amber-soft); color: #7c3a06; border: 1.5px solid #f2b84b; }
+.gate-weak { margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.gate-weak-label { font-size: 13px; font-weight: 800; color: #b91c1c; }
+.gate-weak-chip {
+  display: inline-block; max-width: 100%; padding: 4px 10px; border-radius: 999px;
+  background: var(--red-soft); color: #b91c1c; font-size: 13.5px; font-weight: 800; overflow-wrap: anywhere;
+}
+.gate-parent-hint { margin-top: 8px; font-size: 13.5px; font-weight: 700; color: #7c3a06; text-align: center; }
+.gate-practice {
+  margin: 10px 0 12px; padding: 11px 13px; border-radius: 14px; background: var(--primary-soft); color: var(--primary-dark);
+  display: flex; align-items: flex-start; gap: 8px; font-size: 14.5px; font-weight: 700; line-height: 1.45;
+}
+.gate-practice .ic { width: 20px; height: 20px; margin-top: 1px; }
+.bonus-note {
+  display: flex; align-items: center; gap: 6px; justify-content: center; margin-top: 8px;
+  font-size: 13.5px; font-weight: 700; color: #4c1d95;
+}
+
+/* 부모 화면: 80% 통과 · 약점 보강 카드 */
+.mastery-card .mastery-cursor { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; font-size: 15.5px; }
+.mastery-card .mastery-cursor strong { min-width: 0; overflow-wrap: anywhere; }
+.mastery-card .gate-none { margin: 4px 0 2px; }
+.gate-status {
+  margin: 8px 0 6px; padding: 12px; border-radius: 16px;
+  background: #fff7e6; border: 1.5px solid #f2b84b; display: flex; flex-direction: column; gap: 6px;
+}
+.gate-status-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 15px; }
+.gate-status-top strong { overflow-wrap: anywhere; }
+.gate-status-meta { font-size: 14px; font-weight: 700; color: #6b3a0d; }
+.gate-status-weak { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 13.5px; font-weight: 700; color: #33405a; }
+.gate-alert {
+  display: flex; align-items: flex-start; gap: 6px; margin-top: 2px; padding: 9px 10px; border-radius: 12px;
+  background: #fdecec; border: 1.5px solid #f0a3a3; color: #991b1b; font-size: 13.5px; font-weight: 700; line-height: 1.45;
+}
+.gate-alert .ic { width: 19px; height: 19px; margin-top: 1px; }
+.gate-status .btn { align-self: flex-start; }
+.mastery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+.toggle-row { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--ink-soft); cursor: pointer; }
+.toggle-wrap { position: relative; display: inline-flex; align-items: center; width: 52px; height: 44px; flex: none; }
+.toggle-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 2; }
+.toggle-track { width: 52px; height: 30px; border-radius: 999px; background: #c3cfe3; position: relative; transition: background 0.15s ease; pointer-events: none; }
+.toggle-thumb { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25); transition: transform 0.15s ease; }
+.toggle-input:checked + .toggle-track { background: var(--primary); }
+.toggle-input:checked + .toggle-track .toggle-thumb { transform: translateX(22px); }
+.mastery-sub { font-size: 15px; font-weight: 800; color: var(--ink-soft); margin: 14px 0 6px; }
+.unit-prog { padding: 9px 0; border-top: 1px solid var(--line); }
+.unit-prog:first-child { border-top: none; }
+.unit-prog.current { background: #f5f9ff; border-radius: 12px; padding: 9px 8px; margin: 0 -8px; }
+.unit-prog-top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 14.5px; }
+.unit-prog-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.stage-dots { display: inline-flex; gap: 4px; }
+.stage-dot { width: 12px; height: 12px; border-radius: 50%; background: #e1e8f5; display: inline-block; }
+.stage-dot.done { background: var(--green); }
+.eng-progress { margin-top: 6px; padding-top: 4px; border-top: 1.5px dashed var(--line); }
+
+/* ============================================================ v1.7: 글자체 — Jua 제목 + Pretendard 본문 */
+/* 제목은 Jua(400). Jua는 400 굵기 하나뿐이라, 합성 굵게(synthetic bold)를 막기 위해 제목 요소의 굵기를 모두 400으로 맞춘다.
+   Jua에 없는 글리프(가운뎃점 ·, ×, → 등)는 두 번째 글꼴 Pretendard로 자연스럽게 넘어간다. */
+h1, h2, h3,
+.title-font,
+.brand-title, .page-title, .concept-title, .concept-block-title,
+.section-title, .step-heading, .rest-card h3, .empty-card h3, .modal h3,
+.result-score strong, .stat-box strong, .adult-problem,
+.weak-boost-kicker, .weak-card-name {
+  font-family: "Jua", "Pretendard", "Apple SD Gothic Neo", sans-serif;
+  font-weight: 400;
+}
+/* 문제 본문(h2.q-text)은 제목이 아니라 읽는 글이므로 Pretendard 본문 글꼴(굵기 800은 .q-text 기존 규칙 유지) */
+.q-text {
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+}
+
+
+/* ============================================================ v1.9: 웹앱(PWA) — 앱으로 설치하기 배너 */
+.install-banner {
+  position: relative;
+  margin: 2px 0 12px;
+  padding: 13px 52px 13px 14px;
+  background: linear-gradient(135deg, #eef5ff 0%, #ffffff 72%);
+  border: 1.5px solid #cfe0ff;
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+}
+.install-row { display: flex; align-items: flex-start; gap: 10px; }
+.install-ic {
+  width: 38px; height: 38px; border-radius: 12px; flex: none;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--primary); color: #fff;
+}
+.install-ic .ic { width: 20px; height: 20px; }
+.install-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.install-title { font-size: 15px; font-weight: 800; color: var(--ink); line-height: 1.35; }
+.install-sub { font-size: 13.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+.install-btn { margin-top: 10px; width: 100%; }
+.install-close {
+  position: absolute; top: 4px; right: 4px;
+  width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%; color: var(--muted); background: transparent;
+}
+.install-close:hover { background: #e3edff; }
+.install-close .ic { width: 18px; height: 18px; }
+
+/* ============================================================ v1.7 글꼴 라이선스 원문 (fonts/ woff2와 함께 배포)
+   두 글꼴 모두 SIL Open Font License 1.1 — 원문 전체를 아래에 그대로 싣는다. */
+/* ---------- Jua (fonts/Jua-Regular.woff2) ----------
+Copyright 2018 The Jua Project Authors
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
+/* ---------- Pretendard (fonts/Pretendard-Regular.woff2, Pretendard-Bold.woff2, Pretendard-ExtraBold.woff2) ----------
+Copyright (c) 2021, Kil Hyung-jin (https://github.com/orioncactus/pretendard),
+with Reserved Font Name Pretendard.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+*/
