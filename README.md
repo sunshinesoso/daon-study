@@ -18,7 +18,7 @@
 | iPhone·iPad Safari | 공유 버튼 → **홈 화면에 추가** |
 | PC Chrome·Edge | 주소창 오른쪽 설치 아이콘 또는 메뉴 → 앱으로 설치 |
 
-설치 후에는 `display: standalone`으로 열리고, 서비스 워커(`sw.js`, `daon-cache-v1`)가 핵심 파일·글꼴을 캐시해 **오프라인에서도** 열립니다.
+설치 후에는 `display: standalone`으로 열리고, 서비스 워커(`sw.js`, `daon-cache-v2`)가 핵심 파일·글꼴·하늘냥 그림(`assets/cat/*.webp`)을 캐시해 **오프라인에서도** 열립니다.
 
 ## 파일
 
@@ -28,12 +28,13 @@
 | `app.js` | 앱 로직 · 저장소 어댑터(Pickle 브리지 → localStorage → 메모리) · 설치 배너 |
 | `style.css` | 스타일 · `@font-face`(woff2) · 설치 배너 |
 | `question-bank.js` · `concepts.js` · `skill-cards.js` · `skill-diagrams.js` | 문항·개념·보강 카드 데이터 |
-| `manifest.json` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` | PWA 매니페스트·아이콘 |
+| `manifest.json` · `icon-192.png` · `icon-512.png` · `icon-maskable-512.png` | PWA 매니페스트·아이콘(하늘냥) |
+| `assets/cat/*.webp` | 하늘냥 4종 표정(기본·공부·기쁨·응원, 320×320) |
 | `sw.js` | 서비스 워커(네트워크 우선 + 오프라인 캐시) |
 | `fonts/*.woff2` | Jua-Regular · Pretendard Regular/Bold/ExtraBold |
 | `.nojekyll` | GitHub Pages에서 그대로 정적 파일로 올리기 |
 
 ## 업데이트할 때
 
-1. 앱 파일을 고친 뒤 `sw.js`의 `CACHE_NAME`을 올립니다 (`daon-cache-v1` → `v2` …).
+1. 앱 파일을 고친 뒤 `sw.js`의 `CACHE_NAME`을 올립니다 (`daon-cache-v2` → `v3` …).
 2. `main`에 커밋·push하면 GitHub Pages가 그대로 게시합니다(빌드 없음).

@@ -1154,6 +1154,11 @@
     var headingHtml = retry
       ? '<div class="concept-heading"><h2>약점 보강 뒤 한 번 더!</h2><p>틀린 소주제를 3줄로 먼저 챙기고, 오늘의 개념도 한 번 더 봐요.</p></div>'
       : '<div class="concept-heading"><h2>한 입 개념</h2><p>문제를 풀기 전에 오늘의 개념을 먼저 봐요.</p></div>';
+    // 하늘냥 테마: 고양이 선생님 말풍선
+    var teacherHtml = '<div class="cat-teacher" data-testid="cat-teacher">' +
+      '<span class="cat-teacher-pic" aria-hidden="true"><img src="assets/cat/cat_study.webp" alt="" width="66" height="66"></span>' +
+      '<div class="cat-bubble"><strong>' + (retry ? "냥냥! 어제의 약점을 같이 콕 집어 보자!" : "냥냥! 오늘의 개념을 같이 한 입 해 볼까?") + '</strong>' +
+      '<span>' + (retry ? "선생님과 3줄 보강 카드를 먼저 보고 다시 도전해요." : "고양이 선생님이 그림처럼 하나씩 알려 줄게!") + '</span></div></div>';
     var doneLabel = retry ? "이해했어요! 다시 도전" : "이해했어요! 문제 풀기";
     return '<div class="screen concept-screen" data-screen="concept">' +
       '<div class="session-top">' +
@@ -1163,6 +1168,7 @@
       '<span class="badge level" data-testid="concept-qcount">문제 ' + s.questions.length + '개</span>' +
       '</div>' +
       flowStepsHtml(1) +
+      teacherHtml +
       boostHtml +
       headingHtml +
       tabsHtml +
@@ -1253,7 +1259,7 @@
       : "홈 화면에 추가하면 인터넷이 없어도 빠르게 열려요.";
     return '<section class="install-banner" data-testid="install-banner" data-mode="' + mode + '" aria-label="앱으로 설치 안내">' +
       '<div class="install-row">' +
-      '<span class="install-ic" aria-hidden="true">' + ICONS.download + '</span>' +
+      '<span class="install-ic install-cat" aria-hidden="true"><img src="assets/cat/cat_default.webp" alt="" width="38" height="38"></span>' +
       '<div class="install-body"><strong class="install-title" data-testid="install-title">' + esc(title) + '</strong>' +
       '<span class="install-sub" data-testid="install-sub">' + esc(sub) + '</span></div>' +
       '</div>' +
@@ -1301,7 +1307,7 @@
   function headerHtml(showParent) {
     return '<header class="app-header">' +
       '<div class="app-brand" data-testid="app-brand">' +
-      '<span class="mini-avatar daon" aria-hidden="true">' + ICONS.book + '</span>' +
+      '<span class="mini-avatar daon" aria-hidden="true"><img src="assets/cat/cat_default.webp" alt="" width="34" height="34"></span>' +
       '<span class="brand-title">다온이 개념+매일 학습</span>' +
       '</div>' +
       (showParent
@@ -1367,18 +1373,19 @@
           '</div></div></article>';
       }).join("");
       body = '<section class="card progress-card">' +
-        '<div class="row space"><span style="font-weight:800">오늘 진행률</span><strong data-testid="progress-text" style="color:var(--green-dark);font-size:19px">' + progress + '%</strong></div>' +
-        '<div class="bar"><div class="fill" data-testid="progress-fill" style="width:' + progress + '%"></div></div>' +
+        '<div class="row space"><span style="font-weight:800">오늘 진행률</span><strong data-testid="progress-text" style="color:var(--primary);font-size:19px">' + progress + '%</strong></div>' +
+        '<div class="bar blue"><div class="fill" data-testid="progress-fill" style="width:' + progress + '%"></div></div>' +
         '<div class="muted small" data-testid="progress-count">오늘 한 일 ' + doneCount + ' / ' + tasks.length + '</div></section>' +
         togetherNote + bonusNote +
         '<h3 class="section-title">오늘의 학습</h3><div class="task-list">' + taskHtml + '</div>';
     }
 
     return '<div class="screen" data-screen="home">' + headerHtml(true) + installBannerHtml() +
-      '<section class="hero-card"><div><p class="eyebrow">' + fmtDateKo(now) + '</p>' +
-      '<h2 data-testid="home-greeting">' + esc(c.name) + ', 오늘도 힘내요!</h2>' +
-      '<p class="muted">' + (dayKey === "sun" ? "오늘은 쉬는 날이에요." : "오늘 할 일을 하나씩 해 봐요.") + '</p></div>' +
-      '<div class="ring" data-testid="progress-ring">' + progress + '%</div></section>' +
+      '<section class="hero-card"><div class="hero-text"><p class="eyebrow">' + fmtDateKo(now) + '</p>' +
+      '<h2 data-testid="home-greeting">' + esc(c.name) + '아, 반짝반짝 시작해 볼까?</h2>' +
+      '<p class="muted">' + (dayKey === "sun" ? "오늘은 쉬는 날이에요. 하늘냥이랑 푹 쉬어요!" : "하늘냥이 별처럼 빛나게 도와줄게!") + '</p></div>' +
+      '<div class="hero-mascot" aria-hidden="true"><span class="mascot-circle"><img src="assets/cat/cat_study.webp" alt="" width="90" height="90"></span>' +
+      '<span class="ring" data-testid="progress-ring">' + progress + '%</span></div></section>' +
       body + '</div>';
   }
 
@@ -1411,10 +1418,13 @@
     if (showResult) {
       var ok = s.lastCorrect;
       feedback = '<div class="feedback ' + (ok ? "correct" : "wrong") + '" data-testid="feedback" data-result="' + (ok ? "correct" : "wrong") + '">' +
-        (ok ? ICONS.checkCircle : ICONS.refresh) + '<span>' + esc(s.feedbackMsg || "") + '</span></div>' +
+        '<span class="feedback-cat" aria-hidden="true"><img src="assets/cat/' + (ok ? "cat_happy.webp" : "cat_cheer.webp") + '" alt="" width="64" height="64"></span>' +
+        '<div class="feedback-body"><strong class="feedback-title">' + (ok ? "냥냥! 정답이에요!" : "괜찮아요, 같이 다시 봐요!") + '</strong>' +
+        '<span class="feedback-msg">' + esc(s.feedbackMsg || "") + '</span></div></div>' +
         '<div class="explanation" data-testid="explanation"><div class="expl-label">해설</div><p>' + esc(q.explanation) + '</p></div>';
     }
     var last = s.index === s.questions.length - 1;
+    var sessPct = pct(s.index + 1, s.questions.length);
     return '<div class="screen" data-screen="session">' +
       '<div class="session-top">' +
       '<button class="icon-btn" data-action="exit-session" data-testid="session-back" aria-label="그만하기">' + ICONS.back + '</button>' +
@@ -1422,6 +1432,7 @@
       '<strong>' + esc(s.title) + '</strong></div>' +
       '<span class="timer" data-testid="session-timer">' + ICONS.clock + '<span>' + fmtClock(s.elapsedSec) + '</span></span>' +
       '</div>' +
+      '<div class="session-progress" data-testid="session-progress"><div class="bar blue"><div class="fill" style="width:' + sessPct + '%"></div></div></div>' +
       '<div class="session-tools">' +
       '<button class="concept-review-btn" data-action="concept-review" data-testid="concept-review-btn" aria-label="현재 문제의 개념 다시 보기">' + ICONS.book + '<span>개념 다시 보기</span></button>' +
       '<span class="session-tools-hint">막히면 다시 봐요</span>' +
@@ -1507,9 +1518,12 @@
         '<span data-testid="level-val-' + lv + '">' + l.c + '/' + l.t + '</span></div>';
     }).join("");
     var wrongCount = r.total - r.correct;
+    var resultCat = "cat_happy";
+    if (g && g.judged && !g.passed) resultCat = "cat_cheer";
+    else if (!(g && (g.judged || g.practice)) && rate < 70) resultCat = "cat_cheer";
     return '<div class="screen" data-screen="result"><div class="screen" style="max-width:520px;margin:24px auto 0">' +
       '<section class="card result-card">' +
-      '<div class="result-icon">' + ICONS.trophy + '</div>' +
+      '<div class="result-cat" data-testid="result-cat" data-cat="' + (resultCat === "cat_happy" ? "happy" : "cheer") + '"><img src="assets/cat/' + resultCat + '.webp" alt="" width="104" height="104"></div>' +
       '<h2>' + esc(c.name) + ' 학습 끝!</h2>' +
       '<p class="result-score"><strong data-testid="result-score">' + r.correct + '</strong> / <span data-testid="result-total">' + r.total + '</span></p>' +
       gateHtml +
@@ -1534,7 +1548,7 @@
     var body = "";
     if (!unresolved.length) {
       body = '<section class="card empty-card" data-testid="wrong-empty">' +
-        '<div class="empty-icon">' + ICONS.checkCircle + '</div>' +
+        '<div class="empty-cat" data-testid="empty-cat"><img src="assets/cat/cat_default.webp" alt="" width="96" height="96"></div>' +
         '<h3>아직 틀린 문제가 없어요</h3>' +
         '<p>문제를 풀고 틀린 문제는 여기에 모여서 다시 풀 수 있어요.</p></section>';
     } else {
@@ -1605,7 +1619,7 @@
     var body;
     if (!weekAttempts.length) {
       body = '<section class="card empty-card" data-testid="report-empty">' +
-        '<div class="empty-icon">' + ICONS.chart + '</div>' +
+        '<div class="empty-cat" data-testid="empty-cat"><img src="assets/cat/cat_default.webp" alt="" width="96" height="96"></div>' +
         '<h3>이번 주 기록이 아직 없어요</h3>' +
         '<p>문제를 풀면 요일별 정답률, 약점 유형, 풀이 시간이 여기에 보여요.</p></section>' +
         '<section class="card" style="margin-top:12px"><h3 style="font-size:18px;margin-bottom:6px">요일별 정답률</h3>' +
@@ -2055,7 +2069,7 @@
         return '<span class="badge tag">' + esc(cat.category) + ' ' + pct(cat.correct, cat.total) + '%</span>';
       }).join(" ") || '<span class="muted small">아직 약점 기록이 없어요</span>';
       return '<article class="card child-stat-card" data-testid="parent-' + id + '-stats">' +
-        '<div class="child-head"><span class="child-avatar ' + id + '" style="width:42px;height:42px;border-radius:14px">' + ICONS.user + '</span>' +
+        '<div class="child-head"><span class="child-avatar ' + id + '" style="width:42px;height:42px;border-radius:14px"><img src="assets/cat/cat_default.webp" alt="" width="42" height="42"></span>' +
         '<div><strong>' + esc(c.name) + '</strong><div class="muted small">' + esc(c.label) + ' · 하루 ' + c.minutes + '분</div></div></div>' +
         '<div class="stat-grid"><div class="stat-box"><strong data-testid="parent-' + id + '-accuracy">' + acc + '</strong><span>전체 정답률</span></div>' +
         '<div class="stat-box"><strong>' + (st.total ? fmtDuration(st.timeSec) : "-") + '</strong><span>총 풀이 시간</span></div>' +
