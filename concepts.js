@@ -9,10 +9,10 @@ window.__CONCEPTS__ = {
     "subject": "math",
     "grade": "초2",
     "diagramCap": "그림 1 · 345는 100이 3개, 10이 4개, 1이 5개 모인 수예요.",
-    "diagram": "<svg data-testid=\"concept-svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"345의 백의 자리 3, 십의 자리 4, 일의 자리 5와 수 모형 블록\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect x=\"0\" y=\"0\" width=\"360\" height=\"220\" rx=\"18\" fill=\"#eef5ff\"/>\n<g font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\">\n  <rect x=\"24\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#d6e7ff\" stroke=\"#4f83e0\" stroke-width=\"2\"/>\n  <text x=\"72\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1d4ed8\">백의 자리</text>\n  <text x=\"72\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#1d4ed8\">3</text>\n  <text x=\"72\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">300</text>\n  <rect x=\"132\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#d6f1e1\" stroke=\"#2f9e64\" stroke-width=\"2\"/>\n  <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#147038\">십의 자리</text>\n  <text x=\"180\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#147038\">4</text>\n  <text x=\"180\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#147038\">40</text>\n  <rect x=\"240\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#ffe5be\" stroke=\"#e59a2f\" stroke-width=\"2\"/>\n  <text x=\"288\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#9a4a08\">일의 자리</text>\n  <text x=\"288\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#9a4a08\">5</text>\n  <text x=\"288\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#9a4a08\">5</text>\n  <text x=\"24\" y=\"103\" font-size=\"12\" font-weight=\"700\" fill=\"#5f6b84\">수 모형으로 나타내면</text>\n  <g>\n    <rect x=\"24\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M35 112v32M46 112v32M24 123h32M24 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <rect x=\"61\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M72 112v32M83 112v32M61 123h32M61 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <rect x=\"98\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M109 112v32M120 112v32M98 123h32M98 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <text x=\"77\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#1d4ed8\">100이 3개</text>\n  </g>\n  <g>\n    <rect x=\"150\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M150 122h11M150 132h11M150 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"166\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M166 122h11M166 132h11M166 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"182\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M182 122h11M182 132h11M182 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"198\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M198 122h11M198 132h11M198 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <text x=\"180\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#147038\">10이 4개</text>\n  </g>\n  <g>\n    <rect x=\"238\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"258\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"278\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"238\" y=\"133\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"258\" y=\"133\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <text x=\"272\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#9a4a08\">1이 5개</text>\n  </g>\n  <rect x=\"24\" y=\"178\" width=\"312\" height=\"30\" rx=\"12\" fill=\"#ffffff\" stroke=\"#cfe0fb\" stroke-width=\"1.5\"/>\n  <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#172033\"><tspan fill=\"#1d4ed8\">300</tspan> + <tspan fill=\"#147038\">40</tspan> + <tspan fill=\"#9a4a08\">5</tspan> = 345</text>\n</g>\n</svg>",
+    "diagram": "<svg data-testid=\"concept-svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"345의 백의 자리 3, 십의 자리 4, 일의 자리 5와 블록 그림\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect x=\"0\" y=\"0\" width=\"360\" height=\"220\" rx=\"18\" fill=\"#eef5ff\"/>\n<g font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\">\n  <rect x=\"24\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#d6e7ff\" stroke=\"#4f83e0\" stroke-width=\"2\"/>\n  <text x=\"72\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#1d4ed8\">백의 자리</text>\n  <text x=\"72\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#1d4ed8\">3</text>\n  <text x=\"72\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">300</text>\n  <rect x=\"132\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#d6f1e1\" stroke=\"#2f9e64\" stroke-width=\"2\"/>\n  <text x=\"180\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#147038\">십의 자리</text>\n  <text x=\"180\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#147038\">4</text>\n  <text x=\"180\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#147038\">40</text>\n  <rect x=\"240\" y=\"12\" width=\"96\" height=\"72\" rx=\"12\" fill=\"#ffe5be\" stroke=\"#e59a2f\" stroke-width=\"2\"/>\n  <text x=\"288\" y=\"30\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"#9a4a08\">일의 자리</text>\n  <text x=\"288\" y=\"60\" text-anchor=\"middle\" font-size=\"29\" font-weight=\"800\" fill=\"#9a4a08\">5</text>\n  <text x=\"288\" y=\"77\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#9a4a08\">5</text>\n  <text x=\"24\" y=\"103\" font-size=\"12\" font-weight=\"700\" fill=\"#5f6b84\">블록 그림으로 나타내면</text>\n  <g>\n    <rect x=\"24\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M35 112v32M46 112v32M24 123h32M24 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <rect x=\"61\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M72 112v32M83 112v32M61 123h32M61 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <rect x=\"98\" y=\"112\" width=\"32\" height=\"32\" rx=\"4\" fill=\"#7fb0ff\" stroke=\"#4f83e0\" stroke-width=\"1.5\"/>\n    <path d=\"M109 112v32M120 112v32M98 123h32M98 134h32\" stroke=\"#ffffff\" stroke-opacity=\"0.55\" stroke-width=\"1.2\"/>\n    <text x=\"77\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#1d4ed8\">100이 3개</text>\n  </g>\n  <g>\n    <rect x=\"150\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M150 122h11M150 132h11M150 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"166\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M166 122h11M166 132h11M166 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"182\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M182 122h11M182 132h11M182 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <rect x=\"198\" y=\"112\" width=\"11\" height=\"40\" rx=\"3\" fill=\"#58c98a\" stroke=\"#2f9e64\" stroke-width=\"1.5\"/>\n    <path d=\"M198 122h11M198 132h11M198 142h11\" stroke=\"#ffffff\" stroke-opacity=\"0.65\" stroke-width=\"1.2\"/>\n    <text x=\"180\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#147038\">10이 4개</text>\n  </g>\n  <g>\n    <rect x=\"238\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"258\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"278\" y=\"112\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"238\" y=\"133\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <rect x=\"258\" y=\"133\" width=\"15\" height=\"15\" rx=\"3\" fill=\"#ffb84d\" stroke=\"#e59a2f\" stroke-width=\"1.5\"/>\n    <text x=\"272\" y=\"164\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"#9a4a08\">1이 5개</text>\n  </g>\n  <rect x=\"24\" y=\"178\" width=\"312\" height=\"30\" rx=\"12\" fill=\"#ffffff\" stroke=\"#cfe0fb\" stroke-width=\"1.5\"/>\n  <text x=\"180\" y=\"198\" text-anchor=\"middle\" font-size=\"14\" font-weight=\"800\" fill=\"#172033\"><tspan fill=\"#1d4ed8\">300</tspan> + <tspan fill=\"#147038\">40</tspan> + <tspan fill=\"#9a4a08\">5</tspan> = 345</text>\n</g>\n</svg>",
     "intro": "345처럼 숫자 세 개가 나란히 있는 수를 세 자리 수라고 해요. 100원 동전 뭉치, 10원 동전 뭉치, 1원 낱개로 나누어 세어 본다고 생각하면 쉬워요. 같은 숫자라도 어느 자리에 있느냐에 따라 값이 달라져요!",
     "core": [
-      "자리는 오른쪽부터 일의 자리, 십의 자리, 백의 자리예요. 일의 자리는 1이 몇 개인지, 십의 자리는 10이 몇 개인지, 백의 자리는 100이 몇 개인지를 나타내요.",
+      "자리는 왼쪽부터 백의 자리, 십의 자리, 일의 자리예요. 백의 자리는 100이 몇 개인지, 십의 자리는 10이 몇 개인지, 일의 자리는 1이 몇 개인지를 나타내요.",
       "345를 그림처럼 펼쳐 보면 100이 3개(300), 10이 4개(40), 1이 5개(5)예요. 이 셋을 더하면 300 + 40 + 5 = 345가 돼요.",
       "수를 읽을 때는 백의 자리부터 '삼백·사백…'이라고 읽고, 십의 자리는 '오십·육십…', 일의 자리는 '일·이…'라고 읽어요. 그래서 352는 '삼백오십이', 740은 '칠백사십'으로 읽어요.",
       "0은 '아무것도 없다'는 표시이면서, 빈자리를 지켜 주는 역할도 해요. 605에서 십의 자리 0이 없으면 65가 되어 버리니까, 0도 꼭 써 줘야 해요.",
@@ -48,7 +48,7 @@ window.__CONCEPTS__ = {
     ],
     "trap": "472의 7을 그냥 7이라고 쓰면 안 돼요. 자리마다 값이 달라서 십의 자리 7은 70이에요. 또 605를 65로 쓰지 않도록 가운데 0을 꼭 확인해요. 수 카드로 가장 작은 세 자리 수를 만들 때는 어떤 숫자를 백의 자리에 놓았는지 한 번 더 살펴보세요.",
     "keys": [
-      "오른쪽부터 일의 자리 → 십의 자리 → 백의 자리예요.",
+      "왼쪽부터 백의 자리 → 십의 자리 → 일의 자리예요.",
       "345 = 300 + 40 + 5 (100이 3개, 10이 4개, 1이 5개)",
       "605의 0처럼 빈자리를 지켜 주는 0도 꼭 써야 해요!"
     ]
@@ -60,17 +60,17 @@ window.__CONCEPTS__ = {
     "subject": "math",
     "grade": "초2",
     "diagramCap": "그림 2 · 삼각형·사각형·원의 생김새와 칠교판 7조각.",
-    "diagram": "<svg data-testid=\"concept-svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"삼각형, 사각형, 원의 변과 꼭짓점, 칠교판 7조각\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect x=\"0\" y=\"0\" width=\"360\" height=\"220\" rx=\"18\" fill=\"#f1f8ff\"/>\n<g font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\">\n  <polygon points=\"64,18 28,82 100,82\" fill=\"#ffd6e8\" stroke=\"#e56b9a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <circle cx=\"64\" cy=\"18\" r=\"4\" fill=\"#d63384\"/><circle cx=\"28\" cy=\"82\" r=\"4\" fill=\"#d63384\"/><circle cx=\"100\" cy=\"82\" r=\"4\" fill=\"#d63384\"/>\n  <text x=\"64\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#be185d\">삼각형</text>\n  <text x=\"64\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#be185d\">변 3 · 꼭짓점 3</text>\n  <rect x=\"144\" y=\"34\" width=\"52\" height=\"52\" rx=\"6\" fill=\"#cfe2ff\" stroke=\"#4f83e0\" stroke-width=\"3\"/>\n  <circle cx=\"144\" cy=\"34\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"196\" cy=\"34\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"196\" cy=\"86\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"144\" cy=\"86\" r=\"4\" fill=\"#2563eb\"/>\n  <text x=\"170\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#1d4ed8\">사각형</text>\n  <text x=\"170\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">변 4 · 꼭짓점 4</text>\n  <circle cx=\"292\" cy=\"60\" r=\"28\" fill=\"#d8f3dc\" stroke=\"#2f9e64\" stroke-width=\"3\"/>\n  <text x=\"292\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#147038\">원</text>\n  <text x=\"292\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#147038\">변·꼭짓점 없음</text>\n  <line x1=\"20\" y1=\"132\" x2=\"340\" y2=\"132\" stroke=\"#cfe0fb\" stroke-width=\"1.5\" stroke-dasharray=\"5 5\"/>\n  <rect x=\"20\" y=\"142\" width=\"320\" height=\"68\" rx=\"14\" fill=\"#ffffff\" stroke=\"#cfe0fb\" stroke-width=\"1.5\"/>\n  <text x=\"32\" y=\"162\" font-size=\"14\" font-weight=\"800\" fill=\"#172033\">칠교판 = 7조각</text>\n  <text x=\"32\" y=\"180\" font-size=\"11.5\" font-weight=\"700\" fill=\"#172033\"><tspan fill=\"#be185d\">삼각형 5</tspan> · <tspan fill=\"#9a4a08\">정사각형 1</tspan></text>\n  <text x=\"32\" y=\"196\" font-size=\"11.5\" font-weight=\"700\" fill=\"#172033\"><tspan fill=\"#0e7490\">평행사변형 1</tspan></text>\n  <g stroke=\"#ffffff\" stroke-width=\"1.2\">\n    <polygon points=\"204,149 226,149 215,171\" fill=\"#ff8fab\"/>\n    <polygon points=\"232,149 254,149 243,171\" fill=\"#ff8fab\"/>\n    <polygon points=\"260,149 280,149 270,171\" fill=\"#f472b6\"/>\n    <polygon points=\"286,149 301,149 293,166\" fill=\"#ffb7cd\"/>\n    <polygon points=\"204,175 220,175 212,194\" fill=\"#ffb7cd\"/>\n    <rect x=\"226\" y=\"175\" width=\"18\" height=\"18\" rx=\"2\" fill=\"#ffd166\" stroke=\"#d99a2b\" stroke-width=\"1.2\"/>\n    <polygon points=\"252,194 261,175 282,175 273,194\" fill=\"#67c6e8\" stroke=\"#1f9dc4\" stroke-width=\"1.2\"/>\n  </g>\n</g>\n</svg>",
+    "diagram": "<svg data-testid=\"concept-svg\" viewBox=\"0 0 360 220\" role=\"img\" aria-label=\"삼각형, 사각형, 원의 변과 꼭짓점, 칠교판 7조각\" xmlns=\"http://www.w3.org/2000/svg\">\n<rect x=\"0\" y=\"0\" width=\"360\" height=\"220\" rx=\"18\" fill=\"#f1f8ff\"/>\n<g font-family=\"Pretendard, 'Apple SD Gothic Neo', sans-serif\">\n  <polygon points=\"64,18 28,82 100,82\" fill=\"#ffd6e8\" stroke=\"#e56b9a\" stroke-width=\"3\" stroke-linejoin=\"round\"/>\n  <circle cx=\"64\" cy=\"18\" r=\"4\" fill=\"#d63384\"/><circle cx=\"28\" cy=\"82\" r=\"4\" fill=\"#d63384\"/><circle cx=\"100\" cy=\"82\" r=\"4\" fill=\"#d63384\"/>\n  <text x=\"64\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#be185d\">삼각형</text>\n  <text x=\"64\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#be185d\">변 3 · 꼭짓점 3</text>\n  <rect x=\"144\" y=\"34\" width=\"52\" height=\"52\" rx=\"6\" fill=\"#cfe2ff\" stroke=\"#4f83e0\" stroke-width=\"3\"/>\n  <circle cx=\"144\" cy=\"34\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"196\" cy=\"34\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"196\" cy=\"86\" r=\"4\" fill=\"#2563eb\"/><circle cx=\"144\" cy=\"86\" r=\"4\" fill=\"#2563eb\"/>\n  <text x=\"170\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#1d4ed8\">사각형</text>\n  <text x=\"170\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#1d4ed8\">변 4 · 꼭짓점 4</text>\n  <circle cx=\"292\" cy=\"60\" r=\"28\" fill=\"#d8f3dc\" stroke=\"#2f9e64\" stroke-width=\"3\"/>\n  <text x=\"292\" y=\"103\" text-anchor=\"middle\" font-size=\"15\" font-weight=\"800\" fill=\"#147038\">원</text>\n  <text x=\"292\" y=\"120\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"700\" fill=\"#147038\">변·꼭짓점 없음</text>\n  <line x1=\"20\" y1=\"132\" x2=\"340\" y2=\"132\" stroke=\"#cfe0fb\" stroke-width=\"1.5\" stroke-dasharray=\"5 5\"/>\n  <rect x=\"20\" y=\"142\" width=\"320\" height=\"68\" rx=\"14\" fill=\"#ffffff\" stroke=\"#cfe0fb\" stroke-width=\"1.5\"/>\n  <text x=\"32\" y=\"162\" font-size=\"14\" font-weight=\"800\" fill=\"#172033\">칠교판 = 7조각</text>\n  <text x=\"32\" y=\"180\" font-size=\"11.5\" font-weight=\"700\" fill=\"#172033\"><tspan fill=\"#be185d\">삼각형 5</tspan> · <tspan fill=\"#9a4a08\">네모 조각 1</tspan></text>\n  <text x=\"32\" y=\"196\" font-size=\"11.5\" font-weight=\"700\" fill=\"#172033\"><tspan fill=\"#0e7490\">비스듬한 네모 1</tspan></text>\n  <g stroke=\"#ffffff\" stroke-width=\"1.2\">\n    <polygon points=\"204,149 226,149 215,171\" fill=\"#ff8fab\"/>\n    <polygon points=\"232,149 254,149 243,171\" fill=\"#ff8fab\"/>\n    <polygon points=\"260,149 280,149 270,171\" fill=\"#f472b6\"/>\n    <polygon points=\"286,149 301,149 293,166\" fill=\"#ffb7cd\"/>\n    <polygon points=\"204,175 220,175 212,194\" fill=\"#ffb7cd\"/>\n    <rect x=\"226\" y=\"175\" width=\"18\" height=\"18\" rx=\"2\" fill=\"#ffd166\" stroke=\"#d99a2b\" stroke-width=\"1.2\"/>\n    <polygon points=\"252,194 261,175 282,175 273,194\" fill=\"#67c6e8\" stroke=\"#1f9dc4\" stroke-width=\"1.2\"/>\n  </g>\n</g>\n</svg>",
     "intro": "삼각 김밥은 삼각형, 창문은 사각형, 동전은 원이지요? 우리 주변에는 여러 가지 도형이 숨어 있어요. 도형을 알아보려면 '곧은 변이 몇 개인지, 꼭짓점이 몇 개인지'를 세어 보면 돼요.",
     "core": [
       "변은 도형을 둘러싸고 있는 곧은 선분이고, 꼭짓점은 두 변이 만나는 뾰족한 점이에요. 도형의 이름과 생김새는 이 두 가지로 많이 구별해요.",
       "삼각형은 곧은 변이 3개, 꼭짓점이 3개예요. ‘삼’이 세 개라는 뜻이라서 이름에 삼각형이라고 붙였어요.",
-      "사각형은 곧은 변이 4개, 꼭짓점이 4개예요. 정사각형도 사각형의 한 종류예요.",
+      "사각형은 곧은 변이 4개, 꼭짓점이 4개예요. 네 변이 같은 반듯한 네모도 사각형의 한 종류예요.",
       "원은 동그랗고, 곧은 변도 없고 꼭짓점도 없어요. ‘동그란 변이 1개’가 아니에요.",
-      "칠교판은 정사각형을 7조각으로 자른 것이에요. 큰 삼각형 2개, 중간 삼각형 1개, 작은 삼각형 2개로 삼각형이 모두 5개이고, 정사각형 1개와 평행사변형 1개가 있어요.",
+      "칠교판은 네모 판을 7조각으로 자른 것이에요. 큰 삼각형 2개, 중간 삼각형 1개, 작은 삼각형 2개로 삼각형이 모두 5개이고, 네모 조각 1개와 비스듬한 네모 1개가 있어요.",
       "칠교판 조각을 돌리거나 뒤집어 붙이면 배, 고양이, 사람 같은 여러 모양을 만들 수 있어요. 조각을 겹치지 않게 이어 붙이는 것이 중요해요.",
-      "직사각형 종이를 대각선을 따라 한 번 자르면 삼각형 2개가 생겨요. 삼각형 하나의 변은 3개이니까 두 삼각형의 변을 각각 세면 3 + 3 = 6개가 돼요. (대각선은 두 삼각형이 함께 쓰는 변이랍니다.)",
-      "쌓기나무를 위에서 보면 위아래로 같은 자리에 있는 나무는 하나로 겹쳐 보여요. 바닥에 2개를 나란히 놓고 그 위에 1개를 올리면 앞에서 보면 2층, 위에서 보면 정사각형 2개가 보여요."
+      "반듯한 네모 종이를 마주 보는 두 꼭짓점을 이어 한 번 자르면 삼각형 2개가 생겨요. 삼각형 하나의 변은 3개이니까 두 삼각형의 변을 각각 세면 3 + 3 = 6개가 돼요. (이은 선은 두 삼각형이 함께 쓰는 변이랍니다.)",
+      "쌓기나무를 위에서 보면 위아래로 같은 자리에 있는 나무는 하나로 겹쳐 보여요. 바닥에 2개를 나란히 놓고 그 위에 1개를 올리면 앞에서 보면 2층, 위에서 보면 네모 2개가 보여요."
     ],
     "steps": [
       "도형을 보고 곧은 변이 몇 개인지 센다.",
@@ -88,20 +88,20 @@ window.__CONCEPTS__ = {
         "a": "3개 (꼭짓점도 3개)"
       },
       {
-        "q": "직사각형 모양 종이를 대각선을 따라 한 번 잘랐습니다. 생기는 두 도형은?",
+        "q": "반듯한 네모 모양 종이를 마주 보는 꼭짓점을 이어 한 번 잘랐습니다. 생기는 두 도형은?",
         "steps": [
-          "대각선은 마주 보는 두 꼭짓점을 곧게 이은 선이에요.",
+          "마주 보는 두 꼭짓점을 곧게 이은 선을 따라 잘라요.",
           "자르면 양쪽에 곧은 변 3개가 있는 도형이 하나씩 생겨요.",
           "그래서 삼각형 2개가 돼요."
         ],
         "a": "삼각형 2개"
       }
     ],
-    "trap": "원은 ‘동그란 변이 1개’가 아니에요. 곧은 변도 꼭짓점도 없는 도형이에요. 직사각형을 대각선으로 자르면 사각형 2개가 아니라 삼각형 2개가 생겨요. 쌓기나무는 위에 올려도 위에서 보면 아래와 같은 자리면 겹쳐 보이니, 높이와 위에서 보이는 개수를 헷갈리지 않도록 해요.",
+    "trap": "원은 ‘동그란 변이 1개’가 아니에요. 곧은 변도 꼭짓점도 없는 도형이에요. 반듯한 네모를 마주 보는 꼭짓점을 이어 자르면 사각형 2개가 아니라 삼각형 2개가 생겨요. 쌓기나무는 위에 올려도 위에서 보면 아래와 같은 자리면 겹쳐 보이니, 높이와 위에서 보이는 개수를 헷갈리지 않도록 해요.",
     "keys": [
       "삼각형은 변 3개·꼭짓점 3개, 사각형은 변 4개·꼭짓점 4개예요.",
       "원은 곧은 변도 없고 꼭짓점도 없어요.",
-      "칠교판은 7조각: 삼각형 5 + 정사각형 1 + 평행사변형 1"
+      "칠교판은 7조각: 삼각형 5 + 네모 조각 1 + 비스듬한 네모 1"
     ]
   },
   "덧셈과 뺄셈": {
@@ -116,6 +116,7 @@ window.__CONCEPTS__ = {
     "core": [
       "덧셈과 뺄셈은 같은 자리끼리 계산해요. 일의 자리는 일의 자리, 십의 자리는 십의 자리끼리 더하거나 빼요.",
       "46 + 27을 할 때 일의 자리 6 + 7 = 13이에요. 13은 10과 3이라서 일의 자리에는 3을 쓰고, 10은 십의 자리로 1을 올려요(받아올림). 그리고 십의 자리 4 + 2 + 올린 1 = 7을 써서 73이 돼요.",
+      "받아올림 덧셈은 가르기와 모으기로 계산하면 쉬워요. 6 + 7 = 13에서 7을 4와 3으로 가르고, 6 + 4 = 10으로 먼저 십을 만든 뒤 10 + 3 = 13으로 모아요. 46 + 27도 27을 4와 23으로 가르면 46 + 4 = 50, 50 + 23 = 73이에요.",
       "73 - 46을 할 때 일의 자리 3에서 6을 뺄 수 없어요. 그래서 십의 자리 7에서 10 하나를 빌려와 일의 자리를 13으로 만들고 13 - 6 = 7을 써요. 십의 자리는 하나 줄어 6이 되니까 6 - 4 = 2를 써서 27이 돼요.",
       "□가 있는 식은 사탕 이야기로 바꿔 거꾸로 생각해요. 사탕이 □개 있었는데 친구에게 3개를 줬더니 8개가 남았다면, 줬던 3개를 다시 더해 8 + 3 = 11이니까 □는 11이에요. 46 + □ = 73처럼 더 받아서 늘어났을 때는 더 받은 □개를 도로 덜어내요. 73 - 46 = 27이고, 46 + 27 = 73으로 확인해요.",
       "□ - 27 = 35는 사탕이 □개 있었는데 친구에게 27개를 줬더니 35개가 남은 거예요. 줬던 27개를 다시 돌려받으면 원래 수가 되니까 35 + 27 = 62예요. 이때 □는 35보다 큰 수여야 해요. 64 - □ = 29는 64개에서 □개를 주고 29개가 남은 거라서 준 □개는 64 - 29 = 35예요.",
@@ -148,6 +149,14 @@ window.__CONCEPTS__ = {
           "□에 62를 넣으면 62 - 27 = 35로 맞아요!"
         ],
         "a": "□ = 35 + 27 = 62"
+      },
+      {
+        "q": "6 + 7을 가르기와 모으기로 계산하면?",
+        "steps": [
+          "7을 4와 3으로 가르면, 6에 4를 더해 10을 먼저 만들 수 있어요.",
+          "6 + 4 = 10이고, 남은 3을 모으면 10 + 3 = 13이에요."
+        ],
+        "a": "6 + 4 = 10 → 10 + 3 = 13"
       }
     ],
     "trap": "□ - 27 = 35에서 35 - 27로 계산하면 안 돼요. '□를 옮기면 더하기로 바뀐다'고 외우지 말고, 줬던 27개를 돌려받는다고 생각해요. □는 35보다 큰 수라서 35 + 27 = 62예요. 넣어서 확인해요(62 - 27 = 35). 받아올림·받아내림에서 올리거나 빌려준 1을 잊지 말고, 뺄셈은 순서를 바꿀 수 없어요(73 - 46과 46 - 73은 답이 달라요).",
@@ -172,8 +181,8 @@ window.__CONCEPTS__ = {
       "0cm가 아닌 곳에서 시작했을 때가 중요해요. 2cm 눈금에서 시작해 7cm 눈금까지 왔으면 7 - 2 = 5cm예요. 끝 눈금 7을 그대로 쓰면 안 돼요.",
       "두 길이를 겹치지 않게 이어 붙이면 길이를 더해요. 8cm와 5cm를 이어 붙이면 8 + 5 = 13cm예요. 반대로 잘라 내면 빼요. 12cm 끈에서 4cm를 잘라내면 12 - 4 = 8cm예요.",
       "이어 붙인 뒤 또 잘라내면 앞에서부터 순서대로 계산해요. 10cm와 7cm를 이어 붙여 17cm가 되고, 5cm를 잘라내면 17 - 5 = 12cm예요. 3cm 색연필 4자루를 이어 붙이면 3 + 3 + 3 + 3 = 12cm예요. (같은 수를 여러 번 더한 것을 6단원에서 3 × 4로 짧게 써요.)",
-      "같은 길이를 다른 물건으로 잴 때는 더 적은 개수로 잰 물건이 더 길어요. 연필을 지우개로 재니 4개, 클립으로 재니 5개라면 지우개 1개가 클립 1개보다 길어서 지우개가 더 긴 단위예요.",
-      "어림해서 말할 때는 몸과 주변 물건을 기억해요. 어린이 손가락 한 개 너비는 약 1cm, 한 뼘은 약 12cm, 교실 문 높이는 약 200cm(2m)예요.",
+      "같은 길이를 다른 물건으로 잴 때는 더 적은 개수로 잰 물건이 더 길어요. 연필을 지우개로 재니 4개, 클립으로 재니 5개라면 지우개 1개가 클립 1개보다 길어서 지우개가 더 길어요. (적은 개수로 잰 물건이 더 길어요.)",
+      "눈대중으로 짐작해서 말할 때는 몸과 주변 물건을 기억해요. 어린이 손가락 한 개 너비는 약 1cm, 한 뼘은 약 12cm, 교실 문 높이는 약 200cm(2m)예요.",
       "두 연필의 길이를 비교할 때도 각각 ‘끝 - 시작’으로 길이를 먼저 구한 뒤 비교해요. 3cm에서 11cm까지 온 연필 A는 11 - 3 = 8cm, 2cm에서 9cm까지 온 연필 B는 9 - 2 = 7cm라서 A가 더 길어요."
     ],
     "steps": [
@@ -225,14 +234,14 @@ window.__CONCEPTS__ = {
       "과일 9개를 사과·배·귤로 나누었는데 사과 2개, 귤 5개라면 배는 9 - 2 - 5 = 2개예요. 두 가지를 빼면 나머지 한 가지가 나와요.",
       "차이를 구할 때는 큰 수에서 작은 수를 빼요. 연필 4개와 지우개 2개라면 연필이 4 - 2 = 2개 더 많아요.",
       "차례로 두 번 나눌 때는 첫 번째 기준으로 몇 가지인지, 두 번째 기준으로 각각 몇 가지씩 나뉘는지 세어 봐요. 큰 구슬·작은 구슬 2가지로 나눈 뒤, 큰 구슬도 빨강·파랑 2가지, 작은 구슬도 빨강·파랑 2가지로 나누면 앞의 2가지가 각각 2가지씩 나뉘어 모두 4가지(2+2)가 돼요.",
-      "조사한 자료도 표로 만들면 편해요. 빨강 4명, 파랑 6명, 노랑 3명이면 모두 4 + 6 + 3 = 13명이고, 가장 많은 색은 6명인 파랑, 가장 적은 색은 3명인 노랑이에요."
+      "조사해서 모은 것도 표로 만들면 편해요. 빨강 4명, 파랑 6명, 노랑 3명이면 모두 4 + 6 + 3 = 13명이고, 가장 많은 색은 6명인 파랑, 가장 적은 색은 3명인 노랑이에요."
     ],
     "steps": [
       "무엇을 어떤 기준으로 나누는지 문제에서 찾아요.",
       "기준에 맞게 묶고, 묶음마다 몇 개인지 세요.",
       "표에 차례로 적고, 가장 많은 것·가장 적은 것·전체를 구해요.",
       "전체에서 빠진 부분이 있으면 ‘전체 - 다른 부분들’로 빼요.",
-      "두 번 나누면 ‘첫째 기준 가짓수 × 둘째 기준 가짓수’로 구해요."
+      "두 번 나누면 2가지씩 2번 → 2 + 2 = 4가지로 세요. (곱셈으로 세지 않아요.)"
     ],
     "examples": [
       {
