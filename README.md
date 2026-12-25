@@ -18,7 +18,7 @@
 | iPhone·iPad Safari | 공유 버튼 → **홈 화면에 추가** |
 | PC Chrome·Edge | 주소창 오른쪽 설치 아이콘 또는 메뉴 → 앱으로 설치 |
 
-설치 후에는 `display: standalone`으로 열리고, 서비스 워커(`sw.js`, `daon-cache-v2`)가 핵심 파일·글꼴·하늘냥 그림(`assets/cat/*.webp`)을 캐시해 **오프라인에서도** 열립니다.
+설치 후에는 `display: standalone`으로 열리고, 서비스 워커(`sw.js`, `daon-cache-v3`)가 핵심 파일·글꼴·하늘냥 그림(`assets/cat/*.webp`)을 캐시해 **오프라인에서도** 열립니다.
 
 ## 파일
 
@@ -36,5 +36,5 @@
 
 ## 업데이트할 때
 
-1. 앱 파일을 고친 뒤 `sw.js`의 `CACHE_NAME`을 올립니다 (`daon-cache-v2` → `v3` …).
+1. 앱 파일을 고친 뒤 `sw.js`의 `CACHE_NAME`을 올립니다 (`daon-cache-v3` → `v4` …).
 2. `main`에 커밋·push하면 GitHub Pages가 그대로 게시합니다(빌드 없음).

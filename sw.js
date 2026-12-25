@@ -4,10 +4,10 @@
  *  - 같은 출처(GitHub Pages)의 GET 요청만 다룬다. 외부 요청은 건드리지 않는다.
  *  - 네트워크에서 받아오면 성공한 200 응답을 캐시에 복사해 둔다(다음 오프라인 때 사용).
  *  - 오프라인이면 캐시에서 응답하고, 페이지 이동이면 index.html을 대신 돌려준다.
- *  - 앱 파일을 바꿔 배포하면 아래 CACHE_NAME의 버전을 올린다(daon-cache-v2 → v3 …).
+ *  - 앱 파일을 바꿔 배포하면 아래 CACHE_NAME의 버전을 올린다(daon-cache-v3 → v4 …).
  *    activate에서 예전 캐시는 지운다.
  */
-const CACHE_NAME = 'daon-cache-v2';
+const CACHE_NAME = 'daon-cache-v3';
 
 // 첫 설치 때 미리 받아 둘 핵심 파일(오프라인에서도 첫 화면이 열리도록)
 const CORE_ASSETS = [
