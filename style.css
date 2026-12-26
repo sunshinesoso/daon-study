@@ -990,6 +990,55 @@ h1, h2, h3,
 }
 
 
+/* ============================================================ 2026-12-26: 문제 그림(figure/explainFigure) · 1단원 개념 슬라이드 */
+.q-figure { margin: 8px auto 10px; max-width: 320px; }
+.q-figure svg { width: 100%; height: auto; display: block; }
+.q-figure-explain { margin-top: 10px; }
+
+.concept-slides { margin: 12px 0 4px; }
+.concept-slide {
+  background: #F7FBFF; border: 1.5px solid #CFE2FF; border-radius: 18px;
+  padding: 10px 10px 13px;
+}
+.concept-slide-visual { margin: 0; }
+.concept-slide-visual svg { display: block; width: 100%; max-width: 100%; height: auto; border-radius: 12px; }
+.concept-slide-title {
+  font-family: "Jua", "Pretendard", "Apple SD Gothic Neo", sans-serif; font-weight: 400;
+  font-size: 19.5px; line-height: 1.3; margin: 10px 2px 0; color: var(--primary-dark);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-slide-text {
+  margin: 4px 2px 0; font-size: 16.5px; font-weight: 700; line-height: 1.55; color: var(--ink);
+  word-break: keep-all; overflow-wrap: anywhere;
+}
+.concept-slide-nav { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 10px; }
+.concept-slide-btn {
+  min-width: 52px; min-height: 44px; padding: 6px 12px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: #fff;
+  font-size: 15px; font-weight: 800; color: var(--ink-soft);
+  transition: background 0.12s ease, border-color 0.12s ease, transform 0.06s ease;
+}
+.concept-slide-btn:active { transform: scale(0.96); }
+.concept-slide-btn:disabled { opacity: 0.35; }
+.concept-slide-pos { min-width: 56px; text-align: center; font-size: 15px; font-weight: 800; color: var(--ink-soft); }
+.concept-slide-dots { display: flex; justify-content: center; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+.concept-slide-dot {
+  width: 18px; height: 18px; padding: 0; border: none; background: transparent;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.concept-slide-dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #cfe0fb; }
+.concept-slide-dot.active::before { background: var(--primary); width: 9px; height: 9px; }
+.concept-all { margin-top: 14px; border-top: 1.5px dashed var(--line); padding-top: 4px; }
+.concept-all > summary {
+  list-style: none; cursor: pointer; min-height: 44px;
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 8px 4px; font-size: 14.5px; font-weight: 800; color: var(--primary-dark);
+}
+.concept-all > summary::-webkit-details-marker { display: none; }
+.concept-all > summary::after { content: "▾"; font-size: 14px; color: var(--muted); }
+.concept-all[open] > summary::after { content: "▴"; }
+.concept-all-body { padding-top: 2px; }
+
 /* ============================================================ v1.9: 웹앱(PWA) — 앱으로 설치하기 배너 */
 .install-banner {
   position: relative;

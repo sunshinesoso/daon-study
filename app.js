@@ -492,6 +492,7 @@
     toastMsg: null,
     modal: null,
     conceptTab: null,   // 개념 먼저 보기 화면에서 고른 단원(카테고리)
+    conceptSlide: 0,    // 1단원 '한 장씩 보기' 카드 위치(메모리에만 두는 값 — 저장하지 않음)
     conceptSheet: null, // 문제 풀다 여는 '개념 다시 보기' 시트 { category }
     // 부모 탭 PIN 잠금 상태 (메모리에만 두는 값 — 저장하지 않음)
     parentUnlocked: false,
@@ -1079,18 +1080,49 @@
         exSteps +
         '<div class="concept-ex-a" data-testid="concept-ex-a-' + (i + 1) + '">' + esc(ex.a) + '</div></div>';
     }).join("");
-    return '<article class="card concept-card" data-testid="concept-card" data-category="' + esc(cat) + '">' +
-      '<div class="concept-top"><span class="subject-chip ' + subjClass + '">' + subjLabel + '</span>' +
-      '<span class="badge tag" data-testid="concept-meta">' + esc(meta) + '</span></div>' +
-      '<h2 class="concept-title" data-testid="concept-title">' + esc(c.short || cat) + '</h2>' +
-      visualHtml + introHtml + keysHtml +
+    var detailHtml = visualHtml + introHtml + keysHtml +
       '<section class="concept-block core" data-testid="concept-core">' +
       '<h3 class="concept-block-title">① 그림처럼 하나씩 풀어서 이해해요</h3><ul class="concept-core-list">' + coreHtml + '</ul></section>' +
       stepsHtml +
       '<section class="concept-block examples" data-testid="concept-examples">' +
       '<h3 class="concept-block-title">③ 직접 풀어 보는 예시</h3><div class="concept-ex-list">' + exHtml + '</div></section>' +
       '<section class="concept-block trap" data-testid="concept-trap">' +
-      '<h3 class="concept-block-title">④ 자주 하는 실수 조심하기</h3><p class="concept-trap-text">' + esc(c.trap) + '</p></section>' +
+      '<h3 class="concept-block-title">④ 자주 하는 실수 조심하기</h3><p class="concept-trap-text">' + esc(c.trap) + '</p></section>';
+    // 1단원 '한 장씩 보기' — slides가 있는 개념은 맨 위에 슬라이드 뷰, 기존 상세는 "한 번에 보기" 접기 안에 보존
+    var topHtml = "";
+    if (c.slides && c.slides.length) {
+      var total = c.slides.length;
+      var si = Math.max(0, Math.min(total - 1, state.conceptSlide || 0));
+      state.conceptSlide = si;
+      var sl = c.slides[si];
+      var dots = c.slides.map(function (_s, i) {
+        return '<button class="concept-slide-dot' + (i === si ? " active" : "") + '" type="button" data-action="concept-slide" data-index="' + i + '" data-testid="concept-slide-dot-' + i + '" aria-label="' + (i + 1) + '번째 개념 카드"' + (i === si ? ' aria-current="true"' : '') + '></button>';
+      }).join("");
+      topHtml =
+        '<section class="concept-slides" data-testid="concept-slides">' +
+        '<div class="concept-slide" data-testid="concept-slide" data-index="' + si + '" aria-live="polite">' +
+        '<figure class="concept-slide-visual" data-testid="concept-slide-visual">' + sl.svg + '</figure>' +
+        '<h3 class="concept-slide-title" data-testid="concept-slide-title">' + esc(sl.title) + '</h3>' +
+        '<p class="concept-slide-text" data-testid="concept-slide-text">' + esc(sl.text) + '</p>' +
+        '</div>' +
+        '<div class="concept-slide-nav" data-testid="concept-slide-nav">' +
+        '<button class="concept-slide-btn" type="button" data-action="concept-slide" data-index="' + (si - 1) + '" data-testid="concept-slide-prev" aria-label="이전 개념 카드"' + (si === 0 ? ' disabled' : '') + '>◀</button>' +
+        '<span class="concept-slide-pos" data-testid="concept-slide-pos">' + (si + 1) + ' / ' + total + '</span>' +
+        '<button class="concept-slide-btn" type="button" data-action="concept-slide" data-index="' + (si + 1) + '" data-testid="concept-slide-next" aria-label="다음 개념 카드"' + (si === total - 1 ? ' disabled' : '') + '>▶</button>' +
+        '</div>' +
+        '<div class="concept-slide-dots" data-testid="concept-slide-dots">' + dots + '</div>' +
+        '</section>';
+      detailHtml =
+        '<details class="concept-all" data-testid="concept-all">' +
+        '<summary data-testid="concept-all-summary">한 번에 보기</summary>' +
+        '<div class="concept-all-body" data-testid="concept-all-body">' + detailHtml + '</div>' +
+        '</details>';
+    }
+    return '<article class="card concept-card" data-testid="concept-card" data-category="' + esc(cat) + '">' +
+      '<div class="concept-top"><span class="subject-chip ' + subjClass + '">' + subjLabel + '</span>' +
+      '<span class="badge tag" data-testid="concept-meta">' + esc(meta) + '</span></div>' +
+      '<h2 class="concept-title" data-testid="concept-title">' + esc(c.short || cat) + '</h2>' +
+      topHtml + detailHtml +
       '</article>';
   }
   function flowStepsHtml(active) {
@@ -1421,6 +1453,7 @@
         '<span class="feedback-cat" aria-hidden="true"><img src="assets/cat/' + (ok ? "cat_happy.webp" : "cat_cheer.webp") + '" alt="" width="64" height="64"></span>' +
         '<div class="feedback-body"><strong class="feedback-title">' + (ok ? "냥냥! 정답이에요!" : "괜찮아요, 같이 다시 봐요!") + '</strong>' +
         '<span class="feedback-msg">' + esc(s.feedbackMsg || "") + '</span></div></div>' +
+        (q.explainFigure ? '<figure class="q-figure q-figure-explain" data-testid="q-explain-figure">' + q.explainFigure + '</figure>' : '') +
         '<div class="explanation" data-testid="explanation"><div class="expl-label">해설</div><p>' + esc(q.explanation) + '</p></div>';
     }
     var last = s.index === s.questions.length - 1;
@@ -1446,6 +1479,7 @@
       (item.again ? '<span class="badge again" data-testid="again-badge">다시 보기</span>' : '') +
       '<span class="badge tag" data-testid="q-category">' + esc(q.category) + '</span></div></div>' +
       '<h2 class="q-text" data-testid="q-text">' + esc(q.question) + '</h2>' +
+      (q.figure ? '<figure class="q-figure" data-testid="q-figure">' + q.figure + '</figure>' : '') +
       '<div class="choices" data-testid="choices">' + choicesHtml + '</div>' +
       feedback +
       '<button class="btn primary big" data-action="check-answer" data-testid="btn-check"' + (showResult || chosen === null ? ' disabled' : '') + '>정답 확인</button>' +
@@ -2451,6 +2485,7 @@
     var cats = conceptCategoriesForSession(s);
     state.conceptTab = cats[0] || null;
     state.conceptSheet = null;
+    state.conceptSlide = 0;
     state.screen = "concept";
     render();
   }
@@ -2470,6 +2505,7 @@
     if (!s) return;
     var item = s.questions[s.index];
     if (!item) return;
+    state.conceptSlide = 0;
     state.conceptSheet = { category: item.q.category };
     render();
   }
@@ -2962,7 +2998,11 @@
       startTask(el.getAttribute("data-task"));
     } else if (action === "concept-tab") {
       state.conceptTab = el.getAttribute("data-category");
+      state.conceptSlide = 0;
       render();
+    } else if (action === "concept-slide") {
+      var slIdx = parseInt(el.getAttribute("data-index"), 10);
+      if (!isNaN(slIdx)) { state.conceptSlide = slIdx; render(); }
     } else if (action === "concept-done") {
       startProblems();
     } else if (action === "concept-exit") {
