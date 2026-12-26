@@ -7,7 +7,7 @@
  *  - 앱 파일을 바꿔 배포하면 아래 CACHE_NAME의 버전을 올린다(daon-cache-v3 → v4 …).
  *    activate에서 예전 캐시는 지운다.
  */
-const CACHE_NAME = 'daon-cache-v3';
+const CACHE_NAME = 'daon-cache-v4';
 
 // 첫 설치 때 미리 받아 둘 핵심 파일(오프라인에서도 첫 화면이 열리도록)
 const CORE_ASSETS = [
