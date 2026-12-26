@@ -83,7 +83,7 @@
     { category: "단모음(a/e)", title: "단모음 a·e 소리 구분", short: "단모음 a·e" },
     { category: "a/an", title: "a/an 구분", short: "a/an" },
     { category: "복수 -s", title: "복수형 -s", short: "복수 -s" },
-    { category: "소유격(he/she/his/her)", title: "he/she/his/her 소유격", short: "소유격" }
+    { category: "소유격(he/she/his/her)", title: "he/she/his/her ‘그의·그녀의’ 말", short: "‘그의·그녀의’ 말" }
   ];
   var DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"]; // JS getDay() 순서
   var DAY_KO = { mon: "월", tue: "화", wed: "수", thu: "목", fri: "금", sat: "토", sun: "일" };
