@@ -428,6 +428,27 @@ button:disabled { cursor: default; }
 .io-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .io-row .btn { flex: 1; }
 .file-btn { position: relative; overflow: hidden; }
+/* ---------- 부모 화면: ☁️ 가족 진도 연동 카드 (daon-cache-v8) ---------- */
+.sync-head { display: flex; align-items: center; gap: 8px; }
+.sync-ic { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-dark); flex: none; }
+.sync-ic .ic { width: 18px; height: 18px; }
+.sync-head strong { font-size: 17px; flex: 1; min-width: 0; }
+.sync-badge { flex: none; display: inline-flex; align-items: center; min-height: 26px; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 800; background: var(--bg); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+.sync-badge.on { background: var(--green-soft); color: var(--green-dark); border-color: transparent; }
+.sync-badge.wait { background: var(--primary-soft); color: var(--primary-dark); border-color: transparent; }
+.sync-badge.warn { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.sync-desc { margin-top: 8px; }
+.sync-input-row { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sync-code-input { width: 100%; min-width: 0; min-height: 48px; padding: 10px 14px; border: 1.5px solid var(--line); border-radius: 14px; background: #fff; font-weight: 700; font-size: 16px; color: var(--ink); letter-spacing: 0.04em; }
+.sync-input-row .btn { width: 100%; min-height: 44px; }
+.sync-code-line { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.sync-code-label { font-size: 13.5px; font-weight: 700; color: var(--muted); flex: none; }
+.sync-code-val { font-size: 16px; letter-spacing: 0.06em; overflow-wrap: anywhere; word-break: break-all; min-width: 0; }
+.sync-time { margin-top: 2px; }
+.sync-warn { margin-top: 6px; color: #b33a3a; font-weight: 700; }
+.sync-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.sync-actions .btn { width: 100%; min-height: 44px; }
+.sync-help { margin-top: 10px; font-size: 13px; line-height: 1.5; word-break: keep-all; }
 .privacy-note { display: flex; gap: 8px; align-items: flex-start; background: var(--green-soft); color: var(--green-dark); border-radius: 16px; padding: 12px 14px; font-size: 14px; font-weight: 600; margin-bottom: 12px; }
 
 /* ---------- 하단 내비게이션 ---------- */

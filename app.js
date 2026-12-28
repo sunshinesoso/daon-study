@@ -281,6 +281,7 @@
   }
   function saveRecords(child, rec) {
     try { Store.setItem(REC_KEYS[child], JSON.stringify(rec)); } catch (e) { /* 저장 실패 시 조용히 넘어감 */ }
+    syncTouch(REC_KEYS[child], false);
   }
   function defaultSettings() {
     return {
@@ -314,6 +315,7 @@
   }
   function saveSettings(s) {
     try { Store.setItem(SET_KEY, JSON.stringify(s)); } catch (e) { /* ignore */ }
+    syncTouch(SET_KEY, false);
   }
 
   // ============================================================ 부모 잠금 (PIN) — v1.4 2-1
@@ -324,6 +326,637 @@
   var PARENT_PRIVACY_TEXT = IS_MINIAPP
     ? "이름 외 개인정보는 모으지 않고, 기록은 Pickle 계정의 미니앱 저장소에 저장되어 이 계정으로 로그인한 기기에서 함께 보여요. 외부로 보내지 않아요."
     : "이름 외 개인정보는 모으지 않고, 기록은 이 브라우저에만 저장되며 외부로 보내지 않아요.";
+  // 연동 중일 때는 '외부로 보내지 않아요' 단정 문구를 상태에 맞게 바꾼다.
+  function parentPrivacyText() {
+    if (syncState.key) {
+      return "이름 외 개인정보는 모으지 않고, 학습 기록은 우리 가족만 아는 가족 코드로 우리 가족 클라우드(Supabase)와 이 기기에 저장돼요. 다른 곳으로는 보내지 않아요.";
+    }
+    return PARENT_PRIVACY_TEXT;
+  }
+
+  // ============================================================ ☁️ 가족 진도 연동 (Supabase · 안 B)
+  //  · 지훈이 앱(english-adventure-world)과 같은 Supabase 프로젝트·같은 RPC(get_eaw_progress / save_eaw_progress)를 쓰되,
+  //    행은 따로다 — family_key = "<가족코드>:DAON" (지훈이 행 "<가족코드>"와 섞이지 않는다 · Supabase 변경 0).
+  //  · 동기화 대상은 이 앱의 학습 기록 2키뿐(허용목록). PIN 해시·설치 배너·가족 코드 설정은 기기 로컬 전용.
+  //  · 가족 코드가 없는 기기는 네트워크 요청을 전혀 보내지 않는다.
+  var SYNC_URL = "https://bjmysmhlddbykcxntgfa.supabase.co";
+  var SYNC_API_KEY = "sb_publishable_P6lpue29XGT6hrsu2elDsA_OGwzkMLk";
+  var SYNC_CFG_KEY = "daily_study_family_key";        // 기기 로컬: 가족 코드
+  var SYNC_META_KEY = "daily_study_family_meta";      // 기기 로컬: 키별 수정 시각·마지막 동기화 상태
+  var SYNC_OFF_KEY = "daily_study_family_disabled";   // 기기 로컬: 사용자가 직접 '연동 해제'했는지
+  var SYNC_ROW_SUFFIX = ":DAON";                      // 안 B: eaw_progress 의 다온 전용 행 접미사
+  var SYNC_PUSH_DELAY = 1300;                         // 값 저장 뒤 업로드까지 디바운스(ms)
+  var SYNC_TIMEOUT = 9000;
+  var SYNC_KEYS = [REC_KEYS.daon, SET_KEY];           // 동기화 허용목록 (이 2키만)
+  var SYNC_APP_TAG = "daon";
+  var SYNC_MAX_ATTEMPTS = 3000;                        // 앱의 attempts 상한과 같음
+  var syncState = {
+    key: "", idx: {}, at: 0, err: "", disabled: false, fromUrl: false, assimilate: false,
+    job: null, pushTimer: null, applying: false
+  };
+
+  function syncIsSynced(k) {
+    for (var i = 0; i < SYNC_KEYS.length; i++) if (SYNC_KEYS[i] === k) return true;
+    return false;
+  }
+  function syncCode(raw) {
+    return String(raw === null || raw === undefined ? "" : raw).replace(/\s+/g, "").toUpperCase();
+  }
+  function syncValidCode(code) {
+    return !!code && code.length >= 4 && code.length <= 24 && /^[A-Z0-9]+$/.test(code);
+  }
+  // 주소의 ?family=코드 (대소문자·공백은 syncCode로 정리한다)
+  function syncUrlFamily() {
+    var search = "";
+    try { search = String(window.location.search || ""); } catch (e) { return ""; }
+    var m = /[?&]family=([^&#]*)/.exec(search);
+    if (!m) return "";
+    var raw = m[1].replace(/\+/g, " ");
+    try { raw = decodeURIComponent(raw); } catch (e) { /* ignore */ }
+    var code = syncCode(raw);
+    return syncValidCode(code) ? code : "";
+  }
+  // 링크로 받은 코드를 주소에서 지운다 (다른 쿼리는 그대로 둔다)
+  function syncStripUrlFamily() {
+    try {
+      if (!window.history || !window.history.replaceState) return;
+      var kept = String(window.location.search || "").replace(/^\?/, "").split("&").filter(function (p) {
+        return p && !/^family($|=)/i.test(p);
+      });
+      window.history.replaceState(window.history.state, "", window.location.pathname + (kept.length ? "?" + kept.join("&") : "") + (window.location.hash || ""));
+    } catch (e) { /* ignore */ }
+  }
+  function syncLoad() {
+    var off = !!Store.getItem(SYNC_OFF_KEY);
+    syncState.disabled = off;
+    syncState.fromUrl = false;
+    syncState.assimilate = false;
+    syncState.key = "";
+    if (IS_PICKLE_HOST) {   // Pickle 미니앱에서는 자동 연동을 시도하지 않는다(브라우저 웹앱에서만)
+      syncState.idx = {}; syncState.at = 0; syncState.err = "";
+      return;
+    }
+    var stored = Store.getItem(SYNC_CFG_KEY);
+    var fromUrl = syncUrlFamily();
+    // 새 기기는 연동하지 않은 상태(기기 내 저장만)로 시작한다. 가족 코드가 저장된 기기만 연동을 유지한다.
+    syncState.key = stored ? syncCode(stored) : "";
+    if (fromUrl) {
+      if (fromUrl !== syncState.key) {
+        syncState.key = fromUrl;
+        syncState.disabled = false;
+        syncState.fromUrl = true;
+        syncState.assimilate = true;
+        Store.setItem(SYNC_CFG_KEY, fromUrl);
+        Store.removeItem(SYNC_OFF_KEY);
+      }
+      syncStripUrlFamily();
+    }
+    var m = null;
+    try { m = JSON.parse(Store.getItem(SYNC_META_KEY) || "null"); } catch (e) { m = null; }
+    m = (m && typeof m === "object") ? m : {};
+    syncState.idx = (m.idx && typeof m.idx === "object") ? m.idx : {};
+    syncState.at = Number(m.at) || 0;
+    syncState.err = m.err ? String(m.err) : "";
+    // 이 기기에서 아직 한 번도 동기화에 성공하지 않았으면 첫 동기화 때 빈 기기 기준으로 서버 값을 받아들인다
+    if (syncState.key && !syncState.at) syncState.assimilate = true;
+  }
+  function syncSaveMeta() {
+    try { Store.setItem(SYNC_META_KEY, JSON.stringify({ idx: syncState.idx, at: syncState.at, err: syncState.err })); } catch (e) { /* ignore */ }
+  }
+  // 앱이 진도를 바꿀 때마다 그 키의 수정 시각을 남긴다 (병합 기준). 연동을 꺼 둔 동안에도 남겨서
+  // 나중에 다시 연동했을 때 그 동안의 학습이 오래된 클라우드 값에 밀리지 않는다.
+  function syncTouch(k, deleted) {
+    if (syncState.applying || !syncIsSynced(k)) return;
+    syncState.idx[k] = { t: Date.now(), d: deleted ? 1 : 0 };
+    syncSaveMeta();
+    if (syncState.key) syncSchedule();
+  }
+  // 기록에서 가장 최근 시각 — 업그레이드 직후 키 시각(idx)이 없을 때 1회 시드한다
+  function syncRecordsTime(rec) {
+    if (!rec || typeof rec !== "object") return 0;
+    var t = 0;
+    if (Array.isArray(rec.attempts)) rec.attempts.forEach(function (a) { var x = Number(a && a.ts) || 0; if (x > t) t = x; });
+    if (rec.wrong && typeof rec.wrong === "object") Object.keys(rec.wrong).forEach(function (k) {
+      var w = rec.wrong[k] || {};
+      var x = Math.max(Number(w.lastWrongAt) || 0, Number(w.resolvedAt) || 0);
+      if (x > t) t = x;
+    });
+    if (rec.mastery) { var c = Number(rec.mastery.clearedAt) || 0; if (c > t) t = c; }
+    return t;
+  }
+  function dateKeyMs(d) {
+    if (!d) return 0;
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d));
+    if (!m) return 0;
+    return Date.UTC(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+  }
+  // mastery 의 '학습 최신 시각' — 날짜 문자열은 UTC 자정 ms로 바꿔 clearedAt(ms)과 비교한다
+  function syncActivityMs(rec) {
+    var m = rec && rec.mastery;
+    if (!m) return 0;
+    var t = 0;
+    function up(v) { if (v > t) t = v; }
+    function dt(x) { if (x && x.date) up(dateKeyMs(x.date)); }
+    if (m.math) { dt(m.math.last); dt(m.math.advance); if (m.math.gate && m.math.gate.last) dt(m.math.gate.last); }
+    if (m.english) { dt(m.english.last); dt(m.english.advance); if (m.english.gate && m.english.gate.last) dt(m.english.gate.last); }
+    up(Number(m.clearedAt) || 0);
+    return t;
+  }
+  function syncSeedIdx() {
+    if (IS_PICKLE_HOST) return;
+    syncState.applying = true;
+    try {
+      var any = false;
+      if (!syncState.idx[REC_KEYS.daon]) {
+        var rec = null;
+        try { rec = JSON.parse(Store.getItem(REC_KEYS.daon) || "null"); } catch (e) { rec = null; }
+        var t = syncRecordsTime(rec);
+        if (t > 0) { syncState.idx[REC_KEYS.daon] = { t: t }; any = true; }
+      }
+      if (!syncState.idx[SET_KEY]) {
+        var rawS = Store.getItem(SET_KEY);
+        if (rawS) {
+          var s = null;
+          try { s = JSON.parse(rawS); } catch (e) { s = null; }
+          if (s && typeof s === "object" && JSON.stringify(normalizeSettings(s)) !== JSON.stringify(defaultSettings())) {
+            syncState.idx[SET_KEY] = { t: Date.now() }; any = true;
+          }
+        }
+      }
+      if (any) syncSaveMeta();
+    } finally {
+      syncState.applying = false;
+    }
+  }
+  function syncEnv() {
+    var keys = {};
+    for (var i = 0; i < SYNC_KEYS.length; i++) {
+      var k = SYNC_KEYS[i];
+      var e = syncState.idx[k] || {};
+      var v = Store.getItem(k);
+      if (v === null && !e.d) continue;
+      keys[k] = { v: v === null ? null : String(v), t: Number(e.t) || 0 };
+    }
+    return { app: SYNC_APP_TAG, v: 1, at: Date.now(), keys: keys };
+  }
+  // 서버 응답 → { key: {v, t} }. jsonb 그대로, [{data:…}], 평평한 맵까지 모두 받아들인다
+  function syncEnvFrom(body) {
+    var c = body;
+    if (Array.isArray(c)) c = c.length ? c[0] : null;
+    else if (c && typeof c === "object" && "data" in c && c.data !== undefined) c = c.data;
+    if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { return null; } }
+    if (c && typeof c === "object" && c.p_data !== undefined) c = c.p_data;
+    if (typeof c === "string") { try { c = JSON.parse(c); } catch (e) { return null; } }
+    if (!c || typeof c !== "object" || Array.isArray(c)) return null;
+    var src = (c.keys && typeof c.keys === "object") ? c.keys : null;
+    var out = {}, any = false;
+    if (src) {
+      Object.keys(src).forEach(function (k) {
+        if (!syncIsSynced(k)) return;
+        var e = src[k];
+        if (e && typeof e === "object") out[k] = { v: (e.v === null || e.v === undefined) ? null : String(e.v), t: Number(e.t) || 0 };
+        else out[k] = { v: (e === null || e === undefined) ? null : String(e), t: 0 };
+        any = true;
+      });
+    } else {
+      Object.keys(c).forEach(function (k) {
+        if (!syncIsSynced(k)) return;
+        var v = c[k];
+        out[k] = { v: (v === null || v === undefined) ? null : String(v), t: 0 };
+        any = true;
+      });
+    }
+    if (!any) return null;
+    return { app: SYNC_APP_TAG, v: 1, at: Number(c.at) || 0, keys: out };
+  }
+  function syncEnvSame(a, b) {
+    if (!a || !b || !a.keys || !b.keys) return false;
+    var ka = Object.keys(a.keys), kb = Object.keys(b.keys);
+    if (ka.length !== kb.length) return false;
+    for (var i = 0; i < ka.length; i++) {
+      var x = a.keys[ka[i]], y = b.keys[ka[i]];
+      if (!y) return false;
+      if ((x.v === null ? null : String(x.v)) !== (y.v === null ? null : String(y.v))) return false;
+      if ((Number(x.t) || 0) !== (Number(y.t) || 0)) return false;
+    }
+    return true;
+  }
+  function syncSettingsFrom(sv) {
+    if (sv === null || sv === undefined) return null;
+    var raw;
+    try { raw = JSON.parse(String(sv)); } catch (e) { return null; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (!raw.daonMath || typeof raw.daonMath !== "object" || Array.isArray(raw.daonMath)) return null;
+    return normalizeSettings(raw);
+  }
+  function syncRecordsFrom(sv) {
+    if (sv === null || sv === undefined) return null;
+    var raw;
+    try { raw = JSON.parse(String(sv)); } catch (e) { return null; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+    if (!Array.isArray(raw.attempts)) return null;
+    if (!raw.wrong || typeof raw.wrong !== "object" || Array.isArray(raw.wrong)) return null;
+    if (!raw.completed || typeof raw.completed !== "object" || Array.isArray(raw.completed)) return null;
+    return normalizeRecords("daon", raw);
+  }
+  // 두 기록을 레코드별로 합친다 (base = 키 시각이 더 큰 쪽, 같으면 로컬)
+  //  attempts 합집합(questionId|ts 중복 제거, ts 오름차순, 3000 상한) · wrong 은 문항마다 최근 이벤트 ·
+  //  completed 는 날짜마다 base 우선 + 다른 쪽에만 있는 완료 추가 · mastery 는 학습 최신 시각이 큰 쪽 하나를 통째로
+  function syncMergeRecords(localRec, cloudRec, localIsBase) {
+    var base = localIsBase ? localRec : cloudRec;
+    var other = localIsBase ? cloudRec : localRec;
+    var out = emptyRecords("daon");
+    var seen = {}, attempts = [];
+    [base.attempts || [], other.attempts || []].forEach(function (arr) {
+      arr.forEach(function (a) {
+        if (!a || !a.questionId) return;
+        var k = a.questionId + "|" + (Number(a.ts) || 0);
+        if (seen[k]) return;
+        seen[k] = 1;
+        attempts.push(a);
+      });
+    });
+    attempts.sort(function (x, y) { return (Number(x.ts) || 0) - (Number(y.ts) || 0); });
+    if (attempts.length > SYNC_MAX_ATTEMPTS) attempts = attempts.slice(-SYNC_MAX_ATTEMPTS);
+    out.attempts = attempts;
+    var wrong = {}, wkeys = {};
+    Object.keys(base.wrong || {}).forEach(function (k) { wkeys[k] = 1; });
+    Object.keys(other.wrong || {}).forEach(function (k) { wkeys[k] = 1; });
+    Object.keys(wkeys).forEach(function (qid) {
+      var bw = base.wrong ? base.wrong[qid] : null;
+      var ow = other.wrong ? other.wrong[qid] : null;
+      if (!bw) { if (ow) wrong[qid] = ow; return; }
+      if (!ow) { wrong[qid] = bw; return; }
+      var bt = Math.max(Number(bw.lastWrongAt) || 0, Number(bw.resolvedAt) || 0);
+      var ot = Math.max(Number(ow.lastWrongAt) || 0, Number(ow.resolvedAt) || 0);
+      if (ot > bt) wrong[qid] = ow;
+      else if (bt > ot) wrong[qid] = bw;
+      else if ((Number(ow.wrongCount) || 0) > (Number(bw.wrongCount) || 0)) wrong[qid] = ow;
+      else wrong[qid] = bw;
+    });
+    out.wrong = wrong;
+    var dates = {};
+    Object.keys(base.completed || {}).forEach(function (d) { dates[d] = 1; });
+    Object.keys(other.completed || {}).forEach(function (d) { dates[d] = 1; });
+    var completed = {};
+    Object.keys(dates).forEach(function (d) {
+      var bm = (base.completed && base.completed[d]) || {};
+      var om = (other.completed && other.completed[d]) || {};
+      var mm = {};
+      Object.keys(bm).forEach(function (tk) { mm[tk] = !!bm[tk]; });
+      Object.keys(om).forEach(function (tk) {
+        if (!Object.prototype.hasOwnProperty.call(mm, tk) && om[tk]) mm[tk] = true;
+      });
+      completed[d] = mm;
+    });
+    out.completed = completed;
+    var la = syncActivityMs(localRec), ca = syncActivityMs(cloudRec);
+    var pickLocal = (la > ca) || (la === ca && localIsBase);
+    out.mastery = (pickLocal ? localRec : cloudRec).mastery;
+    return normalizeRecords("daon", out);
+  }
+  // 부팅 초기화로 저장된 '빈 기록'인지 (시도·오답·완료·실제 mastery 진행이 없음)
+  function syncRecordsEmpty(rec) {
+    if (!rec) return true;
+    if (Array.isArray(rec.attempts) && rec.attempts.length) return false;
+    if (rec.wrong && Object.keys(rec.wrong).length) return false;
+    if (rec.completed && Object.keys(rec.completed).length) return false;
+    var m = rec.mastery;
+    if (m) {
+      if (Number(m.clearedAt) || 0) return false;
+      var sides = [m.math, m.english];
+      for (var i = 0; i < sides.length; i++) {
+        var s = sides[i];
+        if (!s) continue;
+        if (s.gate || s.last || s.advance || s.done) return false;
+        if (s.weakTags && s.weakTags.length) return false;
+        if (s.passed && Object.keys(s.passed).length) return false;
+        if (s.stagePassed && Object.keys(s.stagePassed).length) return false;
+      }
+    }
+    return true;
+  }
+  // 클라우드 → 로컬 병합. 바뀐 로컬 키 수를 돌려준다
+  //  assimilate=true(처음 연동하는 기기의 첫 동기화): 기본 설정·빈 기록은 '없음'으로 보고 서버 값을 받아들인다
+  function syncMerge(cloud, assimilate) {
+    if (!cloud || !cloud.keys) return 0;
+    var changed = 0;
+    syncState.applying = true;
+    try {
+      Object.keys(cloud.keys).forEach(function (k) {
+        if (!syncIsSynced(k)) return;
+        var c = cloud.keys[k];
+        if (!c) return;
+        var ct = Number(c.t) || 0;
+        var entry = syncState.idx[k];
+        var lt = entry ? (Number(entry.t) || 0) : 0;
+        var lv = Store.getItem(k);
+        if (c.v === null || c.v === undefined) {
+          if (lv !== null && ct >= lt) { Store.removeItem(k); changed++; }
+          if (lv === null || ct >= lt) syncState.idx[k] = { t: Math.max(ct, lt), d: 1 };
+          return;
+        }
+        var sv = String(c.v);
+        if (k === SET_KEY) {
+          var cs = syncSettingsFrom(sv);
+          if (!cs) return;   // 파싱 실패·형식 불일치 값은 적용하지 않음
+          var cstr = JSON.stringify(cs);
+          if (lv === null) {
+            if (entry && entry.d && lt > ct) return;
+            Store.setItem(k, cstr); changed++;
+            syncState.idx[k] = { t: ct };
+            return;
+          }
+          var lstr = JSON.stringify(loadSettings());
+          if (lstr === cstr) {   // 내용이 같음 — 표기만 맞추고 시각만 맞춘다
+            if (lv !== lstr) Store.setItem(k, lstr);
+            if (ct > lt) syncState.idx[k] = { t: ct };
+            return;
+          }
+          var defStr = JSON.stringify(defaultSettings());
+          if (assimilate && lstr === defStr && cstr !== defStr) {
+            // 처음 연동하는 기기의 기본 설정(부팅 초기화 포함)은 '없음'으로 보고 클라우드 설정을 받는다
+            Store.setItem(k, cstr); changed++;
+            syncState.idx[k] = { t: ct };
+            return;
+          }
+          if (ct > lt) {
+            Store.setItem(k, cstr); changed++;
+            syncState.idx[k] = { t: ct };
+          }
+          return;
+        }
+        if (k === REC_KEYS.daon) {
+          var cloudRec = syncRecordsFrom(sv);
+          if (!cloudRec) return;   // 파싱 실패·형식 불일치 값은 적용하지 않음
+          if (lv === null) {
+            if (entry && entry.d && lt > ct) return;
+            Store.setItem(k, JSON.stringify(cloudRec)); changed++;
+            syncState.idx[k] = { t: ct };
+            return;
+          }
+          var localRec = null;
+          try { localRec = normalizeRecords("daon", JSON.parse(lv)); } catch (e) { localRec = null; }
+          if (!localRec) {
+            Store.setItem(k, JSON.stringify(cloudRec)); changed++;
+            syncState.idx[k] = { t: ct };
+            return;
+          }
+          if (assimilate && syncRecordsEmpty(localRec) && !syncRecordsEmpty(cloudRec)) {
+            // 처음 연동하는 기기의 빈 기록(부팅 초기화 포함)은 '없음'으로 보고 클라우드 기록을 받는다
+            Store.setItem(k, JSON.stringify(cloudRec)); changed++;
+            syncState.idx[k] = { t: ct };
+            return;
+          }
+          var baseIsLocal = lt >= ct;
+          var merged = syncMergeRecords(localRec, cloudRec, baseIsLocal);
+          var mstr = JSON.stringify(merged);
+          var localStr = JSON.stringify(localRec);
+          if (mstr !== localStr) {
+            Store.setItem(k, mstr);
+            changed++;
+            syncState.idx[k] = { t: Date.now() };
+          } else {
+            if (lv !== localStr) Store.setItem(k, localStr);   // 내용은 같고 정규화 표기만 맞춤
+            if (ct > lt) syncState.idx[k] = { t: ct };
+          }
+          return;
+        }
+      });
+    } finally {
+      syncState.applying = false;
+    }
+    syncSaveMeta();
+    return changed;
+  }
+  function syncErrText(e) {
+    var s = String((e && e.message) || e || "error");
+    return s.slice(0, 80);
+  }
+  function syncRpc(name, payload) {
+    if (typeof window.fetch !== "function") return Promise.reject(new Error("no-fetch"));
+    var opts = {
+      method: "POST",
+      headers: {
+        "apikey": SYNC_API_KEY,
+        "Authorization": "Bearer " + SYNC_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(payload)
+    };
+    var timer = null;
+    try {
+      if (window.AbortController) {
+        var ctrl = new AbortController();
+        opts.signal = ctrl.signal;
+        timer = setTimeout(function () { try { ctrl.abort(); } catch (e) { /* ignore */ } }, SYNC_TIMEOUT);
+      }
+    } catch (e) { /* ignore */ }
+    var p;
+    try {
+      p = window.fetch(SYNC_URL + "/rest/v1/rpc/" + name, opts);
+    } catch (e) {
+      if (timer) clearTimeout(timer);
+      return Promise.reject(e);
+    }
+    return p.then(function (res) {
+      return res.text().then(function (txt) {
+        if (timer) clearTimeout(timer);
+        if (!res.ok) throw new Error("http " + res.status + " " + String(txt || "").slice(0, 100));
+        if (!txt) return null;
+        try { return JSON.parse(txt); } catch (e) { return null; }
+      });
+    }, function (e) {
+      if (timer) clearTimeout(timer);
+      throw e;
+    });
+  }
+  // 한 번의 동기화 = 읽기 → 병합 → (로컬이 다를 때만) 저장. 빈 로컬이 클라우드를 덮어쓰지 않는다
+  function syncNow() {
+    if (!syncState.key || IS_PICKLE_HOST) return Promise.resolve(null);
+    if (syncState.job) return syncState.job;
+    if (syncState.pushTimer) { clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+    var pkey = syncState.key + SYNC_ROW_SUFFIX;
+    var job = syncRpc("get_eaw_progress", { p_key: pkey }).then(function (body) {
+      var cloud = syncEnvFrom(body);
+      var changed = cloud ? syncMerge(cloud, syncState.assimilate) : 0;
+      syncState.assimilate = false;
+      var env = syncEnv();
+      var n = Object.keys(env.keys).length;
+      var same = syncEnvSame(env, cloud);
+      syncState.at = Date.now();
+      syncState.err = "";
+      syncSaveMeta();
+      if ((!n && !cloud) || same) return { changed: changed, pushed: false, error: "" };
+      return syncRpc("save_eaw_progress", { p_key: pkey, p_data: env }).then(function () {
+        syncState.at = Date.now(); syncState.err = ""; syncSaveMeta();
+        return { changed: changed, pushed: true, error: "" };
+      }, function (e) {
+        syncState.err = syncErrText(e); syncSaveMeta();
+        return { changed: changed, pushed: false, error: syncState.err };
+      });
+    }, function (e) {
+      syncState.err = syncErrText(e); syncSaveMeta();
+      return { changed: 0, pushed: false, error: syncState.err };
+    });
+    syncState.job = job.then(function (r) { syncState.job = null; return r; }, function (e) {
+      syncState.job = null;
+      return { changed: 0, pushed: false, error: syncErrText(e) };
+    });
+    return syncState.job;
+  }
+  function syncSchedule() {
+    if (!syncState.key) return;
+    if (syncState.pushTimer) clearTimeout(syncState.pushTimer);
+    syncState.pushTimer = setTimeout(function () {
+      syncState.pushTimer = null;
+      syncNow();
+    }, SYNC_PUSH_DELAY);
+  }
+  function syncFlush() {
+    if (!syncState.key) return;
+    syncNow();
+  }
+  // 동기화 결과로 화면을 다시 그리는 건 아이가 학습 중이 아니고, 모달·PIN 입력 중도 아닐 때만
+  function syncRender() {
+    if (state.session || state.modal) return;
+    if (state.screen === "parent") {
+      if (!state.parentUnlocked || state.parentFlow !== "main" || state.pinBusy) return;
+    } else if (state.screen !== "home") {
+      return;
+    }
+    try {
+      if (state.child) state.records = loadRecords(state.child);
+      render();
+    } catch (e) { /* ignore */ }
+  }
+  function syncKick() {
+    if (!syncState.key || IS_PICKLE_HOST) return Promise.resolve(null);
+    var hadStatus = !!syncState.err || !syncState.at;
+    return syncNow().then(function (r) {
+      if (r && (r.changed > 0 || (hadStatus && !r.error))) syncRender();
+      return r;
+    });
+  }
+  function syncConnect(raw) {
+    var code = syncCode(raw);
+    if (!syncValidCode(code)) {
+      toast("가족 코드는 영문·숫자 4자리 이상으로 정해 주세요.");
+      return;
+    }
+    if (IS_PICKLE_HOST) {
+      toast("가족 진도 연동은 브라우저(웹앱)에서 할 수 있어요.");
+      return;
+    }
+    var changed = code !== syncState.key;
+    syncState.key = code;
+    syncState.disabled = false;
+    Store.setItem(SYNC_CFG_KEY, code);
+    Store.removeItem(SYNC_OFF_KEY);
+    if (changed) { syncState.at = 0; syncState.err = ""; syncState.assimilate = true; syncSaveMeta(); }
+    state.syncInput = "";
+    toast("☁️ 가족 진도를 확인하는 중…");
+    syncNow().then(function (r) {
+      if (!r || r.error) toast("지금은 연결이 안 돼요. 기기에 저장해 두고 다시 시도할게요.");
+      else if (r.changed > 0) toast("가족 진도를 불러왔어요");
+      else if (r.pushed) toast("이 기기의 진도를 가족 코드에 올렸어요");
+      else toast("가족 진도와 맞췄어요");
+      syncRender();
+    });
+  }
+  function syncDisconnect() {
+    syncState.key = "";
+    syncState.at = 0;
+    syncState.err = "";
+    syncState.disabled = true;
+    syncState.fromUrl = false;
+    syncState.assimilate = false;
+    if (syncState.pushTimer) { clearTimeout(syncState.pushTimer); syncState.pushTimer = null; }
+    Store.removeItem(SYNC_CFG_KEY);
+    Store.setItem(SYNC_OFF_KEY, "1");
+    syncSaveMeta();
+    state.modal = null;
+    modalConfirmCb = null;
+    state.syncInput = "";
+    toast("연동을 해제했어요. 기록은 이 기기에 그대로 있어요.");
+  }
+  function syncNowManual() {
+    if (!syncState.key) return;
+    toast("☁️ 가족 진도를 확인하는 중…");
+    syncNow().then(function (r) {
+      if (!r || r.error) toast("연결이 안 돼요. 이 기기 기록은 그대로예요.");
+      else if (r.changed > 0) toast("최신 진도로 맞췄어요");
+      else if (r.pushed) toast("이 기기의 진도를 올렸어요");
+      else toast("이미 최신이에요");
+      syncRender();
+    });
+  }
+  function syncLabel() {
+    if (!syncState.key) return "미연동";
+    if (syncState.err) return "오프라인";
+    if (!syncState.at) return "연결 대기";
+    return "연동됨";
+  }
+  function syncTimeText() {
+    if (!syncState.at) return "";
+    var d = new Date(syncState.at), n = new Date();
+    var hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    if (d.toDateString() === n.toDateString()) return hm;
+    return (d.getMonth() + 1) + "월 " + d.getDate() + "일 " + hm;
+  }
+  // 부모 화면 맨 아래(내보내기 위)의 가족 코드 카드 — 아이 화면에는 어떤 것도 그리지 않는다
+  function syncCardHtml() {
+    if (IS_PICKLE_HOST) {
+      return '<section class="card" data-testid="sync-card" data-sync-state="mini">' +
+        '<div class="sync-head"><span class="sync-ic">' + ICONS.globe + '</span><strong>가족 진도 연동</strong><span class="sync-badge" data-testid="sync-badge">미연동</span></div>' +
+        '<p class="muted small sync-help" data-testid="sync-mini-note">Pickle 미니앱 화면에서는 가족 진도 연동이 동작하지 않아요. 브라우저(웹앱)로 열면 가족 코드를 넣어 연동할 수 있어요.</p></section>';
+    }
+    var on = !!syncState.key;
+    var st = !on ? "off" : (syncState.err ? "offline" : (syncState.at ? "linked" : "pending"));
+    var bcls = "sync-badge" + (st === "linked" ? " on" : st === "pending" ? " wait" : st === "offline" ? " warn" : "");
+    var head = '<div class="sync-head"><span class="sync-ic">' + ICONS.globe + '</span><strong>가족 진도 연동</strong>' +
+      '<span class="' + bcls + '" data-testid="sync-badge" data-sync-state="' + st + '">' + esc(syncLabel()) + '</span></div>';
+    var help = '<p class="sync-help" data-testid="sync-help">가족 코드를 아는 사람은 누구든 이 기록을 읽고 쓸 수 있어요. 다른 사람과 나누지 마세요. 인터넷이 안 될 때는 이 기기에 저장해 두고 다음에 이어서 올려요.</p>';
+    if (!on) {
+      return '<section class="card" data-testid="sync-card" data-sync-state="off">' + head +
+        '<p class="muted small sync-desc" data-testid="sync-desc">가족 코드를 넣으면 피클 채팅에서 다온이 학습 기록을 바로 볼 수 있어요. 기록은 이 기기와 우리 가족 클라우드에 함께 저장돼요.</p>' +
+        '<div class="sync-input-row">' +
+        '<input id="syncFamilyCode" class="sync-code-input" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24" placeholder="가족 코드" data-input="sync-code" data-enter="sync-connect" data-testid="sync-code-input" aria-label="가족 코드" value="' + esc(state.syncInput || "") + '">' +
+        '<button class="btn primary" type="button" data-action="sync-connect" data-testid="sync-connect-btn">' + ICONS.key + '연동하기</button>' +
+        '</div>' + help + '</section>';
+    }
+    var lastText = syncState.at ? '마지막 동기화 ' + syncTimeText() : '연결 대기 중';
+    return '<section class="card" data-testid="sync-card" data-sync-state="' + st + '">' + head +
+      '<div class="sync-code-line"><span class="sync-code-label">가족 코드</span><strong class="sync-code-val" data-testid="sync-code-value">' + esc(syncState.key) + '</strong></div>' +
+      '<p class="muted small sync-time" data-testid="sync-time">' + esc(lastText) + '</p>' +
+      (syncState.err ? '<p class="sync-warn small" data-testid="sync-warn">지금은 연결이 안 돼요. 기록은 이 기기에 저장해 두고 다음에 이어서 올려요.</p>' : '') +
+      '<div class="sync-actions">' +
+      '<button class="btn soft" type="button" data-action="sync-now" data-testid="sync-now-btn">' + ICONS.refresh + '지금 새로고침</button>' +
+      '<button class="btn danger" type="button" data-action="sync-off" data-testid="sync-off-btn">연동 해제</button>' +
+      '</div>' + help + '</section>';
+  }
+  function syncBoot() {
+    if (!syncState.key || IS_PICKLE_HOST) return;
+    var fromUrl = syncState.fromUrl;
+    syncState.fromUrl = false;
+    setTimeout(function () {
+      if (fromUrl) toast("☁️ 가족 코드로 연결하는 중…");
+      syncKick().then(function (r) {
+        if (!fromUrl) return;
+        if (!r || r.error) toast("지금은 연결이 안 돼요. 기기에 저장해 두고 다시 시도할게요.");
+        else if (r.changed > 0) toast("가족 진도를 불러왔어요");
+        else if (r.pushed) toast("이 기기의 진도를 가족 코드에 올렸어요");
+        else toast("가족 진도와 맞췄어요");
+      });
+    }, 500);
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (!syncState.key) return;
+    if (document.hidden) { syncFlush(); return; }
+    syncKick();
+  });
+  window.addEventListener("online", function () { syncKick(); });
+  window.addEventListener("pagehide", function () { syncFlush(); });
 
   function cryptoAvailable() {
     try {
@@ -508,6 +1141,7 @@
     pendingCode: "",
     codeChecked: false,
     codeContext: "",
+    syncInput: "",   // 부모 화면 가족 코드 입력칸의 임시 값(저장 안 함)
     adult: { a: 0, b: 0, ans: 0, input: "", error: "" },
     adultVerified: false,
     lockClockBack: false,
@@ -535,6 +1169,7 @@
     state.pendingCode = "";
     state.codeChecked = false;
     state.codeContext = "";
+    state.syncInput = "";
     state.adult = { a: 0, b: 0, ans: 0, input: "", error: "" };
     state.adultVerified = false;
     state.lockMonoBase = null;
@@ -2131,7 +2766,7 @@
       '<p class="muted small" style="margin-top:8px">PIN을 잊었을 때를 대비해 <strong>기록 내보내기</strong>로 가끔 백업해 두세요.</p>' +
       (rec && rec.setAt ? '<p class="set-at-line" data-testid="set-at-text">' + esc(lockSetAtText(rec)) + '</p>' : '') +
       '</section>' +
-      '<div class="privacy-note" style="margin-top:12px" data-testid="privacy-note">' + ICONS.shield + '<span>' + esc(PARENT_PRIVACY_TEXT) + '</span></div>' +
+      '<div class="privacy-note" style="margin-top:12px" data-testid="privacy-note">' + ICONS.shield + '<span>' + esc(parentPrivacyText()) + '</span></div>' +
       '<h3 class="section-title" style="margin-top:4px">다온이 학습 현황</h3>' +
       '<div class="parent-grid">' + statsCards + '</div>' +
       '<h3 class="section-title">80% 통과 · 약점 보강</h3>' +
@@ -2144,6 +2779,8 @@
       '<div class="unit-selects" data-testid="week-plan">' + planRows + '</div>' +
       '<p class="muted small" style="margin-top:10px">금요일은 오답 재도전, 토요일은 주간 미니테스트, 일요일은 쉬는 날이에요.</p>' +
       '</section>' +
+      '<h3 class="section-title" data-testid="sync-title">☁️ 가족 진도 연동</h3>' +
+      syncCardHtml() +
       '<h3 class="section-title">기록 내보내기 · 불러오기</h3>' +
       '<section class="card" data-testid="io-card">' +
       '<p class="muted small">다온이의 학습 기록과 부모 설정을 JSON 파일로 저장하거나, 저장한 파일을 불러와 되돌릴 수 있어요.</p>' +
@@ -2393,6 +3030,7 @@
     }
     saveRecords(state.child, rec);
     state.records = loadRecords(state.child);
+    if (syncState.key) syncNow();   // 세션 끝 — 오늘 한 세트 결과를 바로 올림
     var levels = { 1: { c: 0, t: 0 }, 2: { c: 0, t: 0 }, 3: { c: 0, t: 0 }, 4: { c: 0, t: 0 } };
     s.answers.forEach(function (a) {
       levels[a.q.level].t += 1;
@@ -2608,8 +3246,8 @@
         cancelText: "취소",
         onConfirm: function () {
           try {
-            Store.setItem(REC_KEYS.daon, JSON.stringify(normalizeRecords("daon", data.keys["daily_study_daon_records"])));
-            Store.setItem(SET_KEY, JSON.stringify(normalizeSettings(data.keys["daily_study_parent_settings"])));
+            saveRecords("daon", normalizeRecords("daon", data.keys["daily_study_daon_records"]));
+            saveSettings(normalizeSettings(data.keys["daily_study_parent_settings"]));
             if (state.child) state.records = loadRecords(state.child);
             state.modal = null;
             modalConfirmCb = null;
@@ -3053,6 +3691,20 @@
       retryQuestions(ids);
     } else if (action === "export") {
       exportData();
+    } else if (action === "sync-connect") {
+      var syncEl = document.getElementById("syncFamilyCode");
+      syncConnect(syncEl ? syncEl.value : state.syncInput);
+    } else if (action === "sync-now") {
+      syncNowManual();
+    } else if (action === "sync-off") {
+      openModal({
+        title: "연동을 해제할까요?",
+        body: "이 기기의 학습 기록은 그대로 남아요. 자동으로 맞추는 것만 멈춰요.",
+        confirmText: "해제", cancelText: "취소", danger: true,
+        onConfirm: function () { syncDisconnect(); }
+      });
+    } else if (action === "sync-off-confirm") {
+      syncDisconnect();
     } else if (action === "parent-back") {
       goMainFromParent();
     } else if (action === "key") {
@@ -3200,6 +3852,8 @@
       var norm = normalizeCodeInput(el.value);
       state.rec1.raw = norm;
       el.value = formatCodeInput(norm);
+    } else if (kind === "sync-code") {
+      state.syncInput = String(el.value || "").slice(0, 24);
     }
   });
 
@@ -3231,6 +3885,9 @@
       state.screen = "home";
       state.tab = "home";
       render();
+      syncLoad();
+      syncSeedIdx();
+      syncBoot();
       window.__dailyStudyReady = true;
     }).catch(function () {
       var root = document.getElementById("app");
@@ -3252,6 +3909,14 @@
     validateImport: validateImport,
     normalizeRecords: normalizeRecords,
     normalizeSettings: normalizeSettings,
+    syncState: function () {
+      return { linked: !!syncState.key, keyLength: (syncState.key || "").length, at: syncState.at, err: syncState.err, disabled: syncState.disabled, applying: syncState.applying, idx: JSON.parse(JSON.stringify(syncState.idx)) };
+    },
+    syncMergeRecords: syncMergeRecords,
+    syncActivityMs: syncActivityMs,
+    syncRecordsTime: syncRecordsTime,
+    syncRecordsFrom: syncRecordsFrom,
+    syncSettingsFrom: syncSettingsFrom,
     storageBackend: function () { return Store.backend; },
     installState: function () {
       return {
