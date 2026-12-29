@@ -72,6 +72,27 @@
   ];
   // v1.6 80% 통과 게이트 · 약점 보강 — 5문항 중 4개(80%) 이상이면 통과 (정수 비교)
   var GATE = { total: 5, passNum: 4 };
+  // ============================================================ 하늘냥 음성 강의 (daon-cache-v8 · 안 A 서브페이지)
+  var VOICE_GATE = "soft"; // "off" | "soft" | "strict" — 추천 soft: 잠금 없이 안내 모달만
+  var VOICE_KEY = "daily_study_voice_log"; // 완청 기록 — 신규 키 하나만 추가(기존 daily_study_* 키 무변경)
+  var VOICE_RETURN_KEY = "daily_study_return_task"; // 개념 화면에서 열었을 때 돌아올 과제(세션 저장)
+  var VOICE = (window.__VOICE_LECTURES__ && window.__VOICE_LECTURES__.lectures) || [];
+  var VOICE_BY_KEY = {}, VOICE_BY_ID = {};
+  VOICE.forEach(function (v) { if (v && v.key) VOICE_BY_KEY[v.key] = v; if (v && v.id) VOICE_BY_ID[v.id] = v; });
+  function voiceForCategory(cat) { if (!cat) return null; var v = VOICE_BY_KEY[cat]; return (v && v.available) ? v : null; }
+  function voiceForId(id) { var v = VOICE_BY_ID[id]; return (v && v.available) ? v : null; }
+  function voiceDone(id) {
+    try { var log = JSON.parse(Store.getItem(VOICE_KEY) || "{}") || {}; return !!(log[id] && log[id].done); } catch (e) { return false; }
+  }
+  function voiceTimeLabel(sec) { var s = Math.round(Number(sec) || 0); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  function openVoice(v, taskKey, dateKey) {
+    if (!v || !v.available) return;
+    try {
+      if (taskKey) sessionStorage.setItem(VOICE_RETURN_KEY, JSON.stringify({ taskKey: taskKey, dateKey: dateKey }));
+      else sessionStorage.removeItem(VOICE_RETURN_KEY);
+    } catch (e) { /* ignore */ }
+    location.href = v.href;
+  }
   var SKILL_CARDS = window.__SKILL_CARDS__ || {}; // skill-cards.js — 소주제 33개 × 3줄 보강 카드
   var MATH_STAGES = [
     { label: "개념 + 확인 문제", short: "개념+기본", subTypes: ["개념확인", "기본"] },
@@ -132,6 +153,7 @@
     xCircle: '<svg class="ic" ' + P + '><circle cx="12" cy="12" r="9"/><line x1="9" y1="9" x2="15" y2="15"/><line x1="15" y1="9" x2="9" y2="15"/></svg>',
     sparkle: '<svg class="ic" ' + P + '><path d="M12 3v4"/><path d="M12 17v4"/><path d="M3 12h4"/><path d="M17 12h4"/><path d="M6 6l2.5 2.5"/><path d="M15.5 15.5 18 18"/><path d="M18 6l-2.5 2.5"/><path d="M8.5 15.5 6 18"/></svg>',
     pencil: '<svg class="ic" ' + P + '><path d="M4 20l4-1 10.5-10.5a2 2 0 0 0-3-3L5 16z"/><path d="M13.5 6.5l3 3"/></svg>',
+    audio: '<svg class="ic" ' + P + '><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a7.8 7.8 0 0 1 0 10.8"/></svg>',
     lock: '<svg class="ic" ' + P + '><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="16" r="1.4"/></svg>',
     key: '<svg class="ic" ' + P + '><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8"/><path d="M16 7l2.5 2.5"/><path d="M14 9l2 2"/></svg>',
     warn: '<svg class="ic" ' + P + '><path d="M12 4 3 20h18z"/><line x1="12" y1="10" x2="12" y2="14"/><circle cx="12" cy="17" r="0.6"/></svg>',
@@ -161,6 +183,8 @@
     return s ? m + "분 " + s + "초" : m + "분";
   }
   function pct(c, t) { return t > 0 ? Math.round((c / t) * 100) : 0; }
+  // v8: 화면을 옮길 때마다 맨 위에서 보여 준다(홈 음성 카드로 과제 카드가 아래로 내려가도 개념 화면·음성 버튼이 첫 화면에 보이게)
+  function scrollScreenTop() { try { window.scrollTo(0, 0); } catch (e) { /* ignore */ } }
   function hashStr(s) {
     var h = 5381;
     for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
@@ -957,6 +981,10 @@
   });
   window.addEventListener("online", function () { syncKick(); });
   window.addEventListener("pagehide", function () { syncFlush(); });
+  // v8: 하늘냥 음성 강의에서 뒤로(BFCache 복귀) — 완청 배지·버튼 상태를 다시 그린다
+  window.addEventListener("pageshow", function (ev) {
+    if (ev.persisted) { try { render(); } catch (e) { /* ignore */ } }
+  });
 
   function cryptoAvailable() {
     try {
@@ -1150,6 +1178,7 @@
     lockTimerNeeded: false
   };
   var modalConfirmCb = null;
+  var modalCancelCb = null;
   var timerHandle = null;
   var lockTimerHandle = null;
 
@@ -1241,11 +1270,13 @@
   function openModal(opts) {
     state.modal = { title: opts.title, body: opts.body, confirmText: opts.confirmText || "확인", cancelText: opts.cancelText || "취소", danger: !!opts.danger };
     modalConfirmCb = opts.onConfirm || null;
+    modalCancelCb = opts.onCancel || null;
     render();
   }
   function closeModal() {
     state.modal = null;
     modalConfirmCb = null;
+    modalCancelCb = null;
     render();
   }
 
@@ -1836,6 +1867,7 @@
       '</div>' +
       flowStepsHtml(1) +
       teacherHtml +
+      voiceButtonHtml(activeCat, s) +
       boostHtml +
       headingHtml +
       tabsHtml +
@@ -1983,6 +2015,63 @@
       '</header>';
   }
 
+  // v8: 홈 화면 '하늘냥 음성 강의' 카드 — hero-card 아래 · 오늘 진행률 위 (일요일·음성 없는 날은 숨김)
+  function voiceCardHtml(tasks, dayKey, mst) {
+    if (dayKey === "sun") return "";
+    var cats = [], seen = {};
+    (tasks || []).forEach(function (t) {
+      if (!t) return;
+      var cat = null;
+      if (t.subject === "math") cat = t.gateCategory || (t.unit ? unitCategory(t.unit) : null) || (t.fillCategories && t.fillCategories[0]) || null;
+      else if (t.subject === "english") cat = t.gateCategory || (t.categories && t.categories[0]) || null;
+      if (cat && !seen[cat]) { seen[cat] = 1; cats.push(cat); }
+    });
+    if (dayKey === "sat" && mst) {
+      var satCats = [
+        (mst.math && mst.math.cursor) ? unitCategory(mst.math.cursor) : null,
+        (mst.english && mst.english.cursor) ? mst.english.cursor : null
+      ];
+      satCats.forEach(function (c) { if (c && !seen[c]) { seen[c] = 1; cats.push(c); } });
+    }
+    var rows = cats.map(function (cat) {
+      var v = voiceForCategory(cat);
+      if (!v) return "";
+      var done = voiceDone(v.id);
+      var unitNo = String(v.id).replace(/^u/, "");
+      var btnLabel = (done ? "다시 듣기" : "하늘냥 음성 강의 듣기") + " · " + voiceTimeLabel(v.seconds);
+      return '<div class="voice-row" data-testid="voice-row-' + v.id + '">' +
+        '<div class="voice-row-top">' +
+        '<span class="voice-row-pic" aria-hidden="true"><img src="assets/cat/cat_talk_mid.webp" alt="" width="56" height="56"></span>' +
+        '<div class="voice-row-text">' +
+        '<div class="voice-title-line"><strong class="voice-title">' + esc(unitNo + "단원 " + v.title) + '</strong>' +
+        (done ? '<span class="voice-done-badge" data-testid="voice-done-' + v.id + '">' + ICONS.check + '들었어요</span>' : '') + '</div>' +
+        '<p class="voice-sub">하늘냥 선생님이 ' + Math.max(1, Math.round(v.seconds / 60)) + '분 만에 알려 줘요</p>' +
+        '</div></div>' +
+        '<button class="voice-cta" data-action="open-voice" data-voice="' + v.id + '" data-testid="voice-cta-' + v.id + '">' +
+        ICONS.audio + '<span>' + esc(btnLabel) + '</span></button>' +
+        '</div>';
+    }).join("");
+    if (!rows) return "";
+    return '<section class="card voice-card" data-testid="voice-card">' +
+      '<div class="voice-card-head">' + ICONS.audio + '<h3>하늘냥 음성 강의</h3></div>' +
+      rows + '</section>';
+  }
+
+  // v8: 개념 화면 — 하늘냥 말풍선 바로 아래 '하늘냥 음성 강의 듣기' 버튼 (해당 단원 음성이 있을 때만)
+  function voiceButtonHtml(cat, s) {
+    var v = voiceForCategory(cat);
+    if (!v) return "";
+    var done = voiceDone(v.id);
+    var label = done ? "다 들었어요 · 다시 듣기" : "하늘냥 음성 강의 듣기";
+    return '<button class="voice-btn' + (done ? " done" : "") + '" data-action="open-voice" data-voice="' + v.id + '"' +
+      (s && s.taskKey ? ' data-task-key="' + esc(s.taskKey) + '" data-date-key="' + esc(s.dateKey) + '"' : '') +
+      ' data-testid="voice-open-btn">' +
+      '<span class="voice-btn-pic" aria-hidden="true"><img src="assets/cat/cat_talk_mid.webp" alt="" width="30" height="30"></span>' +
+      '<span class="voice-btn-label">' + esc(label) + '</span>' +
+      '<span class="voice-btn-time">' + esc(voiceTimeLabel(v.seconds)) + '</span>' +
+      '</button>';
+  }
+
   function homeScreenHtml() {
     var child = state.child;
     var c = CHILDREN[child];
@@ -2053,6 +2142,7 @@
       '<p class="muted">' + (dayKey === "sun" ? "오늘은 쉬는 날이에요. 하늘냥이랑 푹 쉬어요!" : "하늘냥이 별처럼 빛나게 도와줄게!") + '</p></div>' +
       '<div class="hero-mascot" aria-hidden="true"><span class="mascot-circle"><img src="assets/cat/cat_study.webp" alt="" width="90" height="90"></span>' +
       '<span class="ring" data-testid="progress-ring">' + progress + '%</span></div></section>' +
+      voiceCardHtml(tasks, dayKey, mst) +
       body + '</div>';
   }
 
@@ -2918,6 +3008,9 @@
     saveRecords(state.child, rec);
     state.records = rec;
     render();
+    // v8: 채점 뒤 '다음 문제' 버튼이 화면 안에 들어오도록 (숨은 '정답 확인' 자리를 지나 바로)
+    var nextBtnEl = document.querySelector('[data-testid="btn-next"]');
+    if (nextBtnEl && !nextBtnEl.hidden) { try { nextBtnEl.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
   }
 
   function parseDateKey(dk) {
@@ -3041,6 +3134,7 @@
     state.session = null;
     state.screen = "result";
     render();
+    try { window.scrollTo(0, 0); } catch (e) { /* ignore */ }
   }
 
   function forceOpenNext(subj) {
@@ -3125,6 +3219,7 @@
     state.conceptSheet = null;
     state.conceptSlide = 0;
     state.screen = "concept";
+    scrollScreenTop();
     render();
   }
   function startProblems() {
@@ -3135,6 +3230,7 @@
     s.elapsedSec = 0;
     state.conceptSheet = null;
     state.screen = "session";
+    scrollScreenTop();
     startTimer();
     render();
   }
@@ -3170,6 +3266,7 @@
     if (tab !== "parent") resetParentTransient(); // 부모 화면을 벗어나면 즉시 재잠금
     state.tab = tab;
     state.screen = tab;
+    scrollScreenTop();
     render();
   }
 
@@ -3181,6 +3278,7 @@
     state.conceptSheet = null;
     state.screen = "home";
     state.tab = "home";
+    scrollScreenTop();
     render();
   }
 
@@ -3641,13 +3739,31 @@
     } else if (action === "concept-slide") {
       var slIdx = parseInt(el.getAttribute("data-index"), 10);
       if (!isNaN(slIdx)) { state.conceptSlide = slIdx; render(); }
+    } else if (action === "open-voice") {
+      var voicePick = voiceForId(el.getAttribute("data-voice"));
+      if (voicePick) openVoice(voicePick, el.getAttribute("data-task-key") || null, el.getAttribute("data-date-key") || null);
     } else if (action === "concept-done") {
-      startProblems();
+      var voiceCs = state.session;
+      var voiceCat = state.conceptTab || (voiceCs ? (conceptCategoriesForSession(voiceCs)[0] || null) : null);
+      var voiceLec = (VOICE_GATE === "soft" && voiceCs) ? voiceForCategory(voiceCat) : null;
+      if (voiceLec && !voiceDone(voiceLec.id)) {
+        openModal({
+          title: "하늘냥 음성 강의를 먼저 들어 볼까요?",
+          body: "하늘냥 선생님이 " + voiceTimeLabel(voiceLec.seconds) + " 만에 알려 줘요. 듣고 풀면 더 잘 기억해요!",
+          confirmText: "듣고 풀기",
+          cancelText: "바로 풀기",
+          onConfirm: function () { state.modal = null; modalConfirmCb = null; modalCancelCb = null; openVoice(voiceLec, voiceCs.taskKey, voiceCs.dateKey); },
+          onCancel: function () { state.modal = null; modalConfirmCb = null; modalCancelCb = null; startProblems(); }
+        });
+      } else {
+        startProblems();
+      }
     } else if (action === "concept-exit") {
       stopTimer();
       state.session = null;
       state.conceptSheet = null;
       state.screen = "home"; state.tab = "home";
+      scrollScreenTop();
       render();
     } else if (action === "concept-review") {
       openConceptSheet();
@@ -3671,6 +3787,7 @@
           stopTimer();
           state.session = null;
           state.screen = "home"; state.tab = "home";
+          scrollScreenTop();
           render();
         }
       });
@@ -3774,11 +3891,13 @@
     } else if (action === "dismiss-install") {
       dismissInstall();
     } else if (action === "modal-cancel") {
-      state.modal = null; modalConfirmCb = null; render();
+      var cancelCb = modalCancelCb;
+      state.modal = null; modalConfirmCb = null; modalCancelCb = null;
+      if (cancelCb) cancelCb(); else render();
     } else if (action === "modal-confirm") {
       var cb = modalConfirmCb;
       modalConfirmCb = null;
-      if (cb) cb(); else { state.modal = null; render(); }
+      if (cb) cb(); else { state.modal = null; modalCancelCb = null; render(); }
     }
   });
 
@@ -3888,6 +4007,19 @@
       syncLoad();
       syncSeedIdx();
       syncBoot();
+      // v8: 하늘냥 음성 강의에서 돌아왔을 때(BFCache 없이 재로드) — 오늘 과제면 그 과제의 개념 화면으로 복귀
+      try {
+        var retRaw = sessionStorage.getItem(VOICE_RETURN_KEY);
+        if (retRaw) {
+          sessionStorage.removeItem(VOICE_RETURN_KEY);
+          var ret = JSON.parse(retRaw);
+          if (ret && ret.dateKey === fmtDate(new Date())) {
+            var retKey = null;
+            getTasks("daon", new Date()).forEach(function (t) { if (t.key === ret.taskKey) retKey = t.key; });
+            if (retKey) startTask(retKey);
+          }
+        }
+      } catch (e) { /* ignore */ }
       window.__dailyStudyReady = true;
     }).catch(function () {
       var root = document.getElementById("app");

@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2F7BF6">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%90%B1%3C/text%3E%3C/svg%3E">
+<title>1단원 세 자리 수 · 하늘냥 음성 판서</title>
+<style>
+/* ---------- 로컬 웹폰트: Jua(제목 400) + Pretendard(본문 400/700/800) — 사용 글자만 서브셋 ---------- */
+@font-face { font-family: "Jua"; font-weight: 400; font-display: swap; src: url("../../fonts/Jua-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 400; font-display: swap; src: url("../../fonts/Pretendard-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 700; font-display: swap; src: url("../../fonts/Pretendard-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Pretendard"; font-weight: 800; font-display: swap; src: url("../../fonts/Pretendard-ExtraBold.woff2") format("woff2"); }
+/* 라이선스: Jua·Pretendard — SIL Open Font License 1.1 (원문: work/daon_u1_voice/licenses/) */
+
+:root {
+  --bg: #F1F7FF;
+  --card: #ffffff;
+  --ink: #172033;
+  --ink-soft: #33405a;
+  --muted: #5f6b84;
+  --line: #D9E7FA;
+  --primary: #2F7BF6;
+  --primary-dark: #1D5BD8;
+  --primary-soft: #E3EFFF;
+  --blue: #1d4ed8;
+  --blue-soft: #dbeafe;
+  --blue-line: #7fb0ff;
+  --green: #147038;
+  --green-soft: #d6f1e1;
+  --green-line: #56b784;
+  --orange: #9a4a08;
+  --orange-soft: #ffe5be;
+  --orange-line: #e59a2f;
+  --red: #c62828;
+  --red-soft: #fdecec;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--ink); }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  min-height: 100dvh;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  font-size: 16px; line-height: 1.4;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+button { font-family: inherit; color: inherit; }
+.app { max-width: 560px; margin: 0 auto; padding: 12px 12px 28px; }
+
+/* ---------- 상단 ---------- */
+.top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.brand-cat { width: 42px; height: 42px; border-radius: 50%; object-fit: contain; flex: none;
+  background: var(--primary-soft); border: 2px solid #fff; box-shadow: 0 2px 8px rgba(23,32,51,.12); }
+.brand h1 { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 22px; line-height: 1.15; letter-spacing: -.01em; }
+.brand p { margin: 1px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.badge { flex: none; font-size: 12px; font-weight: 800; color: var(--primary-dark); background: var(--primary-soft);
+  padding: 5px 10px; border-radius: 999px; white-space: nowrap; }
+
+/* ---------- 큰 카드 무대 ---------- */
+.stage-wrap { position: relative; width: 100%; margin-bottom: 24px; overflow: visible; }
+.stage {
+  position: relative; height: clamp(450px, 63vh, 620px); width: 100%;
+  border-radius: 28px; background: #fff; border: 2px solid var(--line);
+  box-shadow: 0 14px 32px rgba(47,123,246,.14); overflow: hidden;
+  container-type: size; cursor: pointer;
+}
+.slide { position: absolute; inset: 0; display: none; }
+.slide.active { display: block; }
+.card {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+  text-align: center; padding: 20px 16px 80px; gap: clamp(8px, 2.4cqw, 14px);
+  background: radial-gradient(130% 95% at 50% 0%, #F7FBFF 0%, #ffffff 62%);
+  opacity: 0; transform: translateY(16px) scale(.955);
+  transition: opacity .42s ease, transform .46s cubic-bezier(.2,.7,.2,1);
+  pointer-events: none; will-change: opacity, transform;
+}
+.corner-cat {
+  position: absolute; right: 2px; bottom: -16px; z-index: 12;
+  display: flex; align-items: center; justify-content: center; overflow: visible;
+}
+.corner-cat .avatar { width: 88px; height: 88px; border: 3px solid #fff; box-shadow: 0 8px 20px rgba(23,32,51,.18); }
+.corner-cat.playing .cat-bob { animation: bob 1.05s ease-in-out infinite; }
+.card.show { opacity: 1; transform: none; }
+
+.kicker { font-family: Jua, Pretendard, sans-serif; font-size: clamp(20px, 6.4cqw, 31px); color: var(--primary-dark); line-height: 1.2; }
+.huge-title { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(48px, 18.8cqw, 112px); line-height: 1.08; letter-spacing: -.02em; white-space: nowrap; }
+.num { font-family: Jua, Pretendard, sans-serif; font-weight: 400; line-height: 1; letter-spacing: .01em; white-space: nowrap; }
+.num.huge { font-size: clamp(112px, 35cqw, 200px); }
+.num.big { font-size: clamp(68px, 23cqw, 124px); }
+.num.mid { font-size: clamp(50px, 15.5cqw, 86px); }
+.big { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(46px, 15.5cqw, 82px); line-height: 1.14; word-break: keep-all; }
+.mid { margin: 0; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(32px, 11cqw, 58px); line-height: 1.2; word-break: keep-all; }
+.sub { margin: 0; font-size: clamp(17px, 5.2cqw, 24px); font-weight: 700; color: var(--ink-soft); line-height: 1.45; word-break: keep-all; }
+.reading { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(52px, 17cqw, 92px); line-height: 1.08; white-space: nowrap; }
+
+.p100 { color: var(--blue); }
+.p10 { color: var(--green); }
+.p1 { color: var(--orange); }
+
+/* 자리 3칸 */
+.places { display: flex; gap: clamp(6px, 2cqw, 12px); width: 100%; max-width: 520px; }
+.place { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  border-radius: 16px; padding: 10px 2px 12px; border: 2px solid; }
+.place.b { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+.place.g { background: var(--green-soft); border-color: var(--green-line); color: var(--green); }
+.place.o { background: var(--orange-soft); border-color: var(--orange-line); color: var(--orange); }
+.place .name { font-family: Jua, Pretendard, sans-serif; font-size: clamp(15px, 4.8cqw, 24px); line-height: 1.15; }
+.place .digit { font-family: Jua, Pretendard, sans-serif; font-size: clamp(60px, 20.5cqw, 112px); line-height: 1; }
+.place .val { font-size: clamp(14px, 4.4cqw, 20px); font-weight: 800; }
+
+/* 100·10·1 블록 */
+.blocks { display: flex; flex-direction: column; gap: 9px; width: 100%; max-width: 520px; }
+.brow { display: flex; align-items: center; gap: 8px; border-radius: 16px; padding: 8px 12px; border: 2px solid; }
+.brow.b { background: var(--blue-soft); border-color: var(--blue-line); }
+.brow.g { background: var(--green-soft); border-color: var(--green-line); }
+.brow.o { background: var(--orange-soft); border-color: var(--orange-line); }
+.blabel { flex: none; width: clamp(96px, 29cqw, 146px); text-align: left; font-family: Jua, Pretendard, sans-serif; font-size: clamp(17px, 5.2cqw, 24px); line-height: 1.15; }
+.units { display: flex; align-items: center; gap: clamp(4px, 1.4cqw, 8px); flex: 1; justify-content: flex-start; }
+.u100 { width: clamp(50px, 15.5cqw, 76px); aspect-ratio: 1; border-radius: 6px; flex: none;
+  background-color: #7fb0ff; border: 2px solid #3b6fd4;
+  background-image: linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px);
+  background-size: 10% 10%; }
+.u10 { width: clamp(12px, 3.6cqw, 18px); height: clamp(50px, 15.5cqw, 76px); border-radius: 4px; flex: none;
+  background: repeating-linear-gradient(#2f9e64 0 3px, #9adcb7 3px 4px); border: 2px solid #2f9e64; }
+.u1 { width: clamp(28px, 8.4cqw, 38px); aspect-ratio: 1; border-radius: 5px; flex: none;
+  background: #f0ad55; border: 2px solid #bd7a18; }
+
+/* 값 3줄 */
+.val-list { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 480px; }
+.vrow { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 3.4cqw, 18px); border-radius: 16px; padding: 6px 12px; border: 2px solid; }
+.vrow.b { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+.vrow.g { background: var(--green-soft); border-color: var(--green-line); color: var(--green); }
+.vrow.o { background: var(--orange-soft); border-color: var(--orange-line); color: var(--orange); }
+.vnum { font-family: Jua, Pretendard, sans-serif; font-size: clamp(52px, 16.5cqw, 88px); line-height: 1.05; }
+.vtag { font-size: clamp(17px, 5.2cqw, 24px); font-weight: 800; color: var(--ink-soft); }
+
+/* 식 */
+.eq { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 2px 10px;
+  font-family: Jua, Pretendard, sans-serif; font-size: clamp(46px, 15.5cqw, 90px); line-height: 1.08; }
+.eq .op { color: var(--muted); }
+.eq .digits { display: inline-flex; }
+
+/* 읽기 순서 칩 */
+.read-order { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.5cqw, 10px); flex-wrap: wrap; width: 100%; }
+.ro { display: inline-flex; align-items: center; justify-content: center; min-width: clamp(56px, 17cqw, 92px); padding: 4px 8px; border-radius: 16px;
+  font-family: Jua, Pretendard, sans-serif; font-size: clamp(46px, 15cqw, 82px); line-height: 1.1; border: 3px solid; }
+.ro.b { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+.ro.g { background: var(--green-soft); border-color: var(--green-line); color: var(--green); }
+.ro.o { background: var(--orange-soft); border-color: var(--orange-line); color: var(--orange); }
+.arr { font-family: Jua, Pretendard, sans-serif; font-size: clamp(26px, 8.4cqw, 44px); color: var(--muted); }
+
+.zero-box { display: inline-block; border: 3px solid var(--green-line); background: var(--green-soft); border-radius: 16px; padding: 0 4px; line-height: .98; }
+.zero-big { font-family: Jua, Pretendard, sans-serif; font-size: clamp(126px, 40cqw, 214px); line-height: 1; width: clamp(156px, 48cqw, 250px); height: clamp(156px, 48cqw, 250px);
+  display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--green-soft); border: 4px solid var(--green-line); }
+.down-arrow { font-family: Jua, Pretendard, sans-serif; font-size: clamp(30px, 9cqw, 46px); line-height: 1; color: var(--muted); }
+.xmark { color: var(--red); font-family: Pretendard, sans-serif; font-weight: 800; font-size: .8em; }
+
+/* 비교 */
+.cmp { display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.6cqw, 10px); width: 100%; }
+.cmp .num { font-size: clamp(48px, 15cqw, 88px); }
+.gt, .qmark { font-family: Jua, Pretendard, sans-serif; font-size: clamp(42px, 13cqw, 74px); line-height: 1; color: var(--primary-dark); flex: none; }
+.num .ring { outline: 3px solid currentColor; outline-offset: 0; border-radius: 12px; margin: 0 3px; }
+
+/* 크기 비교 블록 (839 vs 497) — 100은 10×10칸 모형 */
+.cmp-blocks { --cu: clamp(20px, 8.2cqw, 32px); display: flex; justify-content: center; align-items: flex-start;
+  gap: clamp(8px, 3cqw, 16px); width: 100%; }
+.cb-col { display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 6px 8px 7px; border-radius: 16px; border: 2px solid var(--line); background: #fff; }
+.cb-num { font-family: Jua, Pretendard, sans-serif; font-size: clamp(20px, 6cqw, 28px); line-height: 1.05; letter-spacing: .01em; }
+.cb-flats, .cb-row { display: flex; align-items: center; justify-content: center; gap: 2px; width: calc(var(--cu) * 4 + 6px); }
+.cb-flats { flex-wrap: wrap; align-content: flex-start; min-height: calc(var(--cu) * 2 + 2px); }
+.cb100, .cb10, .cb1 { display: block; flex: none; }
+.cb100 { width: var(--cu); height: var(--cu); border-radius: 4px; background-color: #7fb0ff; border: 2px solid #3b6fd4;
+  background-image: linear-gradient(rgba(255,255,255,.55) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.55) 1px, transparent 1px);
+  background-size: 10% 10%; }
+.cb10 { width: calc(var(--cu) * .22); height: var(--cu); border-radius: 3px;
+  background: repeating-linear-gradient(#2f9e64 0 3px, #9adcb7 3px 4px); border: 1.5px solid #2f9e64; }
+.cb1 { width: calc(var(--cu) * .34); height: calc(var(--cu) * .34); border-radius: 3px; background: #f0ad55; border: 1.5px solid #bd7a18; }
+.cb-tag { font-size: clamp(13px, 3.8cqw, 17px); font-weight: 800; color: var(--blue); white-space: nowrap; line-height: 1.2; }
+
+/* 수 카드 */
+.cards-row { display: flex; align-items: center; justify-content: center; gap: clamp(8px, 3cqw, 16px); }
+.ncard { display: inline-flex; align-items: center; justify-content: center; width: clamp(78px, 23cqw, 128px); height: clamp(108px, 32cqw, 178px);
+  border-radius: 20px; background: #fff; border: 3px solid var(--line); box-shadow: 0 6px 16px rgba(23,32,51,.10);
+  font-family: Jua, Pretendard, sans-serif; font-size: clamp(56px, 17cqw, 96px); color: var(--ink); }
+
+/* 작은 자리 칩 */
+.minichips { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.mchip { font-size: clamp(14px, 4.3cqw, 20px); font-weight: 800; padding: 5px 11px; border-radius: 999px; border: 2px solid; white-space: nowrap; }
+.mchip.b { background: var(--blue-soft); border-color: var(--blue-line); color: var(--blue); }
+.mchip.g { background: var(--green-soft); border-color: var(--green-line); color: var(--green); }
+.mchip.o { background: var(--orange-soft); border-color: var(--orange-line); color: var(--orange); }
+
+/* 뛰어 세기 수열 (100씩·10씩) */
+.skip-seq { display: flex; align-items: center; justify-content: center; gap: clamp(1px, .8cqw, 6px); width: 100%; }
+.sn { display: inline-flex; align-items: center; justify-content: center; flex: none;
+  min-width: clamp(44px, 14.8cqw, 84px); padding: 5px clamp(1px, .5cqw, 4px); border-radius: 14px;
+  background: #fff; border: 2px solid var(--line); box-shadow: 0 4px 10px rgba(23,32,51,.08);
+  font-family: Jua, Pretendard, sans-serif; font-size: clamp(21px, 7.9cqw, 44px); line-height: 1.15; letter-spacing: .01em; }
+.sn.q { border: 3px dashed var(--primary); color: var(--primary-dark); background: var(--primary-soft); box-shadow: none; }
+.sn.hi { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 3px rgba(47,123,246,.18), 0 4px 10px rgba(23,32,51,.08); }
+.hop { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; flex: none; gap: 1px;
+  color: var(--muted); font-weight: 800; line-height: 1; }
+.hop i { font-style: normal; font-size: clamp(8px, 2.2cqw, 12px); white-space: nowrap; }
+.hop b { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: clamp(14px, 4.2cqw, 24px); line-height: 1; }
+.hop.hi { color: var(--primary-dark); }
+
+/* ---------- 진행 바 ---------- */
+.prog-wrap { height: 6px; background: var(--primary-soft); border-radius: 999px; margin: 8px 4px 0; overflow: hidden; }
+.prog-bar { height: 100%; width: 0%; background: var(--primary); border-radius: 999px; transition: width .12s linear; }
+
+/* ---------- 선생님 자리 토글 ---------- */
+.side-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.side-hint { font-size: 12px; font-weight: 700; color: var(--muted); }
+.side-toggle { display: inline-flex; gap: 2px; padding: 3px; background: var(--primary-soft); border-radius: 14px; }
+.side-toggle button { border: 0; background: transparent; color: var(--primary-dark); font-size: 12.5px; font-weight: 800;
+  min-height: 44px; padding: 0 12px; border-radius: 11px; cursor: pointer; white-space: nowrap; }
+.side-toggle button.on { background: #fff; color: var(--primary-dark); box-shadow: 0 1px 3px rgba(29,91,216,.22); }
+.side-toggle button:active { transform: scale(.97); }
+
+/* ---------- 하늘냥 선생님 + 말풍선 자막 ---------- */
+.teacher-bar { display: flex; align-items: stretch; gap: 10px; margin-top: 6px; min-height: 116px; }
+.teacher-bar[data-side="left"] { flex-direction: row-reverse; }
+.bubble { position: relative; flex: 1; min-width: 0; background: #fff; border: 2px solid var(--line); border-radius: 20px;
+  padding: 9px 12px 10px; box-shadow: 0 6px 18px rgba(23,32,51,.07); display: flex; flex-direction: column; justify-content: center; }
+.bubble::after { content: ""; position: absolute; top: 46%; width: 12px; height: 12px; background: #fff; border: 2px solid var(--line);
+  transform: rotate(45deg); }
+.teacher-bar[data-side="right"] .bubble::after { right: -8px; border-left: 0; border-bottom: 0; }
+.teacher-bar[data-side="left"] .bubble::after { left: -8px; border-right: 0; border-top: 0; }
+.bubble-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 2px; }
+.who { font-family: Jua, Pretendard, sans-serif; font-size: 15px; color: var(--primary-dark); }
+.scene-tag { font-size: 11px; font-weight: 800; color: var(--primary-dark); background: var(--primary-soft); padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.caption { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.42; color: var(--ink); word-break: keep-all; }
+
+.avatar-wrap { flex: none; width: 112px; display: flex; align-items: center; justify-content: center; }
+.avatar { position: relative; width: 108px; height: 108px; border-radius: 50%; border: 3px solid #fff; cursor: pointer; padding: 0;
+  background: var(--primary-soft); box-shadow: 0 6px 16px rgba(23,32,51,.14); overflow: hidden; }
+.cat-bob { position: absolute; inset: 2px; display: block; border-radius: 50%; overflow: hidden; }
+.teacher-bar.playing .cat-bob { animation: bob 1.05s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.cat-bob img { position: absolute; width: 178%; height: 178%; left: -39%; top: -22%; max-width: none; object-fit: cover; opacity: 0;
+  transition: none; pointer-events: none; will-change: opacity; transform: translateZ(0); backface-visibility: hidden; }
+.cat-bob[data-cat="default"] .lip-react { width: 96%; height: 96%; left: 2%; top: 2%; object-fit: contain; }
+/* 닫힌 입을 바닥 레이어로 항상 불투명(opacity:1) 유지 → 전환 시 투명 깜빡임 0! */
+.cat-bob[data-show="closed"] .lip-closed,
+.cat-bob[data-show="mid"] .lip-closed,
+.cat-bob[data-show="open"] .lip-closed { opacity: 1; z-index: 1; }
+.cat-bob[data-show="mid"] .lip-mid { opacity: 1; z-index: 2; }
+.cat-bob[data-show="open"] .lip-open { opacity: 1; z-index: 3; }
+.cat-bob[data-show="react"] .lip-react { opacity: 1; z-index: 4; }
+
+/* ---------- 컨트롤 ---------- */
+.controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.ctrl-left { display: flex; align-items: center; gap: 6px; }
+.btn { border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-size: 13.5px; font-weight: 800;
+  min-height: 46px; padding: 0 12px; border-radius: 13px; cursor: pointer; white-space: nowrap; }
+.btn.primary { border-color: var(--primary); background: var(--primary); color: #fff; min-width: 94px; }
+.btn.speed { color: var(--primary-dark); background: var(--primary-soft); border-color: transparent; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn:active:not(:disabled) { transform: scale(.97); }
+.status { font-size: 12.5px; font-weight: 800; color: var(--primary-dark); white-space: nowrap; }
+
+/* ---------- 아래 섹션 ---------- */
+.section { margin-top: 14px; background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 14px; }
+.section h2 { margin: 0 0 10px; font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 18px; }
+.chapters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ch-btn { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; width: 100%; min-height: 52px; padding: 8px 12px;
+  border-radius: 14px; border: 1.5px solid var(--line); background: #fff; text-align: left; cursor: pointer; }
+.ch-btn.active { background: var(--primary-soft); border-color: var(--primary); }
+.ch-btn:active { transform: scale(.98); }
+.ch-num { font-size: 11.5px; font-weight: 800; color: var(--primary-dark); }
+.ch-name { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+.note { margin: 10px 0 0; font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.55; }
+.keys { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.keys li { background: #EAF3FF; color: #1e3a8a; padding: 10px 12px; border-radius: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
+.actions { margin-top: 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.act { display: flex; align-items: center; justify-content: center; min-height: 50px; padding: 10px 12px; border-radius: 15px;
+  text-decoration: none; font-size: 14px; font-weight: 800; text-align: center; line-height: 1.3; }
+.act.primary { background: var(--primary); color: #fff; }
+.act.sub { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
+.act:active { transform: scale(.98); }
+
+/* 넓은 화면 */
+@media (min-width: 700px) {
+  .app { max-width: 600px; padding-top: 18px; }
+  .stage { height: clamp(480px, 60vh, 600px); }
+}
+
+/* daon-study 음성 강의 통합 — 뒤로 가기 버튼 · 하단 돌아가기 버튼 1개 */
+.voice-back { flex: none; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 10px; border-radius: 13px; border: 1.5px solid var(--line); background: #fff; color: var(--primary-dark); font-family: inherit; font-size: 20px; font-weight: 800; line-height: 1; cursor: pointer; }
+.voice-back:active { transform: scale(.96); }
+.top .brand { flex: 1 1 auto; }
+.top .brand h1 { font-size: clamp(16.5px, 5.1vw, 22px); word-break: keep-all; }
+.actions { grid-template-columns: 1fr; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="voice-back" type="button" onclick="daonVoiceBack()" aria-label="공부 화면으로 돌아가기">←</button>
+    <div class="brand">
+      <img class="brand-cat" src="../../assets/cat/cat_default.webp" alt="하늘냥" width="42" height="42">
+      <div>
+        <h1>1단원 세 자리 수</h1>
+        <p>하늘냥 선생님의 음성·판서</p>
+      </div>
+    </div>
+    <span class="badge" id="badge">1단원</span>
+  </header>
+
+  <div class="stage-wrap">
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="판서 카드 — 누르면 재생하거나 멈춰요">
+
+    <!-- 1장: 표지 · 하늘냥 인사 -->
+    <article class="slide" data-slide="1">
+      <section class="card" data-state="1" data-caption="다온아, 안녕! 오늘도 하늘냥 선생님과 함께 공부해 볼까요?">
+        <div class="kicker">1단원 · 세 자리 수</div>
+        <h2 class="big">안녕, 다온아!</h2>
+        <p class="mid">하늘냥 선생님이에요</p>
+      </section>
+      <section class="card" data-state="2" data-caption="오늘은 첫 번째 단원, 세 자리 수를 공부해요.">
+        <div class="kicker">오늘의 단원</div>
+        <h2 class="huge-title">세 자리 수</h2>
+      </section>
+      <section class="card" data-state="3" data-caption="345처럼 숫자 세 개가 나란히 있으면 세 자리 수예요.">
+        <div class="kicker">이런 수를 배워요</div>
+        <div class="num huge"><span class="p100">3</span><span class="p10">4</span><span class="p1">5</span></div>
+        <p class="mid">숫자 세 개가 나란히!</p>
+      </section>
+      <section class="card" data-state="4" data-caption="백의 자리, 십의 자리, 일의 자리, 차례대로 만나 볼게요.">
+        <div class="kicker">자리 이름</div>
+        <div class="places">
+          <div class="place b"><span class="name">백의 자리</span><span class="digit">3</span></div>
+          <div class="place g"><span class="name">십의 자리</span><span class="digit">4</span></div>
+          <div class="place o"><span class="name">일의 자리</span><span class="digit">5</span></div>
+        </div>
+      </section>
+    </article>
+
+    <!-- 2장: 자리와 블록 345 -->
+    <article class="slide" data-slide="2">
+      <section class="card" data-state="1" data-caption="수를 놓는 자리는 왼쪽부터 백의 자리, 십의 자리, 일의 자리예요.">
+        <div class="kicker">수를 놓는 자리</div>
+        <div class="places">
+          <div class="place b"><span class="name">백의 자리</span><span class="digit">3</span></div>
+          <div class="place g"><span class="name">십의 자리</span><span class="digit">4</span></div>
+          <div class="place o"><span class="name">일의 자리</span><span class="digit">5</span></div>
+        </div>
+      </section>
+      <section class="card" data-state="2" data-caption="345는 100이 3개, 10이 4개, 1이 5개예요.">
+        <div class="kicker">100 · 10 · 1 블록으로 나타내면</div>
+        <div class="blocks">
+          <div class="brow b"><span class="blabel">100이 3개</span><span class="units"><i class="u100"></i><i class="u100"></i><i class="u100"></i></span></div>
+          <div class="brow g"><span class="blabel">10이 4개</span><span class="units"><i class="u10"></i><i class="u10"></i><i class="u10"></i><i class="u10"></i></span></div>
+          <div class="brow o"><span class="blabel">1이 5개</span><span class="units"><i class="u1"></i><i class="u1"></i><i class="u1"></i><i class="u1"></i><i class="u1"></i></span></div>
+        </div>
+        <div class="num big"><span class="p100">3</span><span class="p10">4</span><span class="p1">5</span></div>
+      </section>
+      <section class="card" data-state="3" data-caption="100이 3개면 300, 10이 4개면 40, 1이 5개면 5예요.">
+        <div class="kicker">각 자리의 값</div>
+        <div class="val-list">
+          <div class="vrow b"><span class="vnum">300</span><span class="vtag">100이 3개</span></div>
+          <div class="vrow g"><span class="vnum">40</span><span class="vtag">10이 4개</span></div>
+          <div class="vrow o"><span class="vnum">5</span><span class="vtag">1이 5개</span></div>
+        </div>
+      </section>
+      <section class="card" data-state="4" data-caption="300 + 40 + 5 = 345">
+        <div class="kicker">모두 더하면?</div>
+        <div class="eq"><span class="p100">300</span><span class="op">+</span><span class="p10">40</span><span class="op">+</span><span class="p1">5</span><span class="op">=</span><span class="digits"><span class="p100">3</span><span class="p10">4</span><span class="p1">5</span></span></div>
+      </section>
+    </article>
+
+    <!-- 3장: 한글로 읽기 352 · 740 -->
+    <article class="slide" data-slide="3">
+      <section class="card" data-state="1" data-caption="수를 읽을 때는 백의 자리부터 읽어요.">
+        <div class="kicker">수를 읽을 때는</div>
+        <h2 class="big">백의 자리부터!</h2>
+        <div class="read-order"><span class="ro b">백</span><span class="arr">→</span><span class="ro g">십</span><span class="arr">→</span><span class="ro o">일</span></div>
+      </section>
+      <section class="card" data-state="2" data-caption="삼백오십이는 백이 삼, 십이 오, 일이 이예요. 삼백오십이, 이렇게 읽어요.">
+        <div class="kicker">352 읽기</div>
+        <div class="num big"><span class="p100">3</span><span class="p10">5</span><span class="p1">2</span></div>
+        <div class="reading"><span class="p100">삼백</span><span class="p10">오십</span><span class="p1">이</span></div>
+        <div class="minichips"><span class="mchip b">백이 삼</span><span class="mchip g">십이 오</span><span class="mchip o">일이 이</span></div>
+      </section>
+      <section class="card" data-state="3" data-caption="740은 백의 자리 7, 십의 자리 4, 일의 자리 0이라서 칠백사십이라고 읽어요.">
+        <div class="kicker">740 읽기</div>
+        <div class="num big"><span class="p100">7</span><span class="p10">4</span><span class="p1">0</span></div>
+        <div class="reading"><span class="p100">칠백</span><span class="p10">사십</span></div>
+        <div class="minichips"><span class="mchip b">백 7</span><span class="mchip g">십 4</span><span class="mchip o">일 0</span></div>
+      </section>
+      <section class="card" data-state="4" data-caption="일의 자리에 있는 0은 읽지 않아요.">
+        <div class="kicker">일의 자리의 0</div>
+        <div class="num mid"><span class="p100">7</span><span class="p10">4</span><span class="p1 zero-box">0</span></div>
+        <h2 class="big"><span class="p1">0</span>은 읽지 않아요</h2>
+      </section>
+    </article>
+
+    <!-- 4장: 빈자리를 지키는 0 · 605 -->
+    <article class="slide" data-slide="4">
+      <section class="card" data-state="1" data-caption="이번에는 가운데에 0이 들어 있는 수를 살펴볼게요.">
+        <div class="kicker">가운데에 0이 있는 수</div>
+        <div class="num huge"><span class="p100">6</span><span class="p10 zero-box">0</span><span class="p1">5</span></div>
+        <p class="mid">이 수는 어떻게 읽을까요?</p>
+      </section>
+      <section class="card" data-state="2" data-caption="605에서 십의 자리 0은 10이 하나도 없다는 뜻이에요.">
+        <div class="kicker">십의 자리의 0</div>
+        <div class="zero-big p10">0</div>
+        <h2 class="big">10이 <span class="p10">하나도 없어요</span></h2>
+      </section>
+      <section class="card" data-state="3" data-caption="그런데 이 0이 없으면 605가 아니라 65가 되어 버려요.">
+        <div class="kicker">만약 0이 없다면?</div>
+        <div class="num mid"><span class="p100">6</span><span class="p10">0</span><span class="p1">5</span></div>
+        <div class="down-arrow">↓</div>
+        <div class="num big"><span class="p10">6</span><span class="p1">5</span><span class="xmark">✗</span></div>
+      </section>
+      <section class="card" data-state="4" data-caption="그래서 0은 빈자리를 지켜 주는 소중한 숫자예요. 605는 육백오라고 읽어요.">
+        <div class="kicker">빈자리를 지켜 주는 숫자</div>
+        <div class="num huge"><span class="p10">0</span></div>
+        <h2 class="mid">0은 빈자리를<br>지켜 줘요!</h2>
+        <div class="minichips"><span class="mchip b">605 → 육백오</span></div>
+      </section>
+    </article>
+
+    <!-- 5장: 뛰어 세기 100씩 · 10씩 -->
+    <article class="slide" data-slide="5">
+      <section class="card" data-state="1" data-caption="100씩 뛰어 세면 300, 400, 500, □이에요.">
+        <div class="kicker">100씩 뛰어 세기</div>
+        <div class="skip-seq" role="img" aria-label="100씩 뛰어 세기: 300, 400, 500, 다음은 몇일까요?">
+          <span class="sn"><span class="p100">3</span><span class="p10">0</span><span class="p1">0</span></span>
+          <span class="hop"><i>+100</i><b>→</b></span>
+          <span class="sn"><span class="p100">4</span><span class="p10">0</span><span class="p1">0</span></span>
+          <span class="hop"><i>+100</i><b>→</b></span>
+          <span class="sn"><span class="p100">5</span><span class="p10">0</span><span class="p1">0</span></span>
+          <span class="hop"><i>+100</i><b>→</b></span>
+          <span class="sn q">?</span>
+        </div>
+        <h2 class="mid">다음은 몇일까요?</h2>
+      </section>
+      <section class="card" data-state="2" data-caption="100씩 커질 때는 백의 자리 숫자가 1씩 커져요. 500 다음은 600이에요!">
+        <div class="kicker">100씩 커질 때</div>
+        <div class="cmp">
+          <div class="num"><span class="p100 ring">5</span><span class="p10">0</span><span class="p1">0</span></div>
+          <div class="arr">→</div>
+          <div class="num"><span class="p100 ring">6</span><span class="p10">0</span><span class="p1">0</span></div>
+        </div>
+        <h2 class="mid">500 다음은<br><span class="p100">600</span>이에요!</h2>
+        <div class="minichips"><span class="mchip b">백의 자리 5 → 6</span></div>
+      </section>
+      <section class="card" data-state="3" data-caption="10씩 뛰어 세면 270, 280, 290, 300이에요.">
+        <div class="kicker">10씩 뛰어 세기</div>
+        <div class="skip-seq" role="img" aria-label="10씩 뛰어 세기: 270, 280, 290, 300. 십의 자리 9 다음은 0, 백의 자리 숫자가 하나 커져요.">
+          <span class="sn"><span class="p100">2</span><span class="p10">7</span><span class="p1">0</span></span>
+          <span class="hop"><i>+10</i><b>→</b></span>
+          <span class="sn"><span class="p100">2</span><span class="p10">8</span><span class="p1">0</span></span>
+          <span class="hop"><i>+10</i><b>→</b></span>
+          <span class="sn"><span class="p100">2</span><span class="p10">9</span><span class="p1">0</span></span>
+          <span class="hop hi"><i>+10</i><b>→</b></span>
+          <span class="sn hi"><span class="p100">3</span><span class="p10">0</span><span class="p1">0</span></span>
+        </div>
+        <div class="minichips"><span class="mchip g">십의 자리 9 다음은 0</span><span class="mchip b">백의 자리 +1</span></div>
+      </section>
+      <section class="card" data-state="4" data-caption="뛰어 세기는 얼마씩 커지는지 먼저 찾으면 돼요!">
+        <div class="kicker">뛰어 세기의 열쇠</div>
+        <h2 class="mid">얼마씩 커지는지<br>먼저 찾으면 돼요!</h2>
+        <div class="minichips"><span class="mchip b">100씩?</span><span class="mchip g">10씩?</span></div>
+        <div class="minichips"><span class="mchip b">얼마씩 커지는지 먼저 찾기!</span></div>
+      </section>
+    </article>
+
+    <!-- 6장: 크기 비교 839 > 497 · 수 카드 -->
+    <article class="slide" data-slide="6">
+      <section class="card" data-state="1" data-caption="크기를 비교할 때는 백의 자리부터 봐요.">
+        <div class="kicker">어느 수가 더 클까요?</div>
+        <div class="cmp">
+          <div class="num"><span class="p100">8</span><span class="p10">3</span><span class="p1">9</span></div>
+          <div class="qmark" style="display:inline-flex;align-items:center;justify-content:center;width:clamp(46px,14cqw,66px);height:clamp(46px,14cqw,66px);border-radius:50%;border:3px solid #2563eb;background:#eff6ff;margin:0 clamp(4px,1.4cqw,10px);line-height:1">?</div>
+          <div class="num"><span class="p100">4</span><span class="p10">9</span><span class="p1">7</span></div>
+        </div>
+        <div class="cmp-blocks" role="img" aria-label="839는 100이 8개, 497은 100이 4개 — 백의 자리부터 비교">
+          <div class="cb-col">
+            <div class="cb-num"><span class="p100">8</span><span class="p10">3</span><span class="p1">9</span></div>
+            <div class="cb-flats"><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i></div>
+            <div class="cb-row"><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i></div>
+            <div class="cb-row"><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i></div>
+            <div class="cb-tag">100이 8개</div>
+          </div>
+          <div class="cb-col">
+            <div class="cb-num"><span class="p100">4</span><span class="p10">9</span><span class="p1">7</span></div>
+            <div class="cb-flats"><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i><i class="cb100"></i></div>
+            <div class="cb-row"><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i><i class="cb10"></i></div>
+            <div class="cb-row"><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i><i class="cb1"></i></div>
+            <div class="cb-tag">100이 4개</div>
+          </div>
+        </div>
+      </section>
+      <section class="card" data-state="2" data-caption="백의 자리 8이 4보다 크니까, 839가 더 커요! 이 기호는 벌어진 쪽이 큰 수예요.">
+        <div class="kicker">백의 자리부터 비교</div>
+        <div class="cmp">
+          <div class="num"><span class="p100 ring">8</span><span class="p10">3</span><span class="p1">9</span></div>
+          <div class="gt">&gt;</div>
+          <div class="num"><span class="p100 ring">4</span><span class="p10">9</span><span class="p1">7</span></div>
+        </div>
+        <h2 class="mid"><span class="p100">8 &gt; 4</span>니까<br>839가 더 커요!</h2>
+        <div class="minichips"><span class="mchip b">이 기호는 벌어진 쪽이 큰 수예요</span></div>
+      </section>
+      <section class="card" data-state="3" data-caption="수 카드 4, 7, 2로 가장 큰 세 자리 수를 만들어 볼까요?">
+        <div class="kicker">수 카드</div>
+        <div class="cards-row"><span class="ncard">4</span><span class="ncard">7</span><span class="ncard">2</span></div>
+        <h2 class="mid">가장 큰 세 자리 수는?</h2>
+      </section>
+      <section class="card" data-state="4" data-caption="백의 자리에 가장 큰 수 7, 십의 자리에 두 번째 큰 수 4, 일의 자리에 남은 수 2를 놓으면 742예요.">
+        <div class="kicker">가장 큰 세 자리 수</div>
+        <div class="num huge"><span class="p100">7</span><span class="p10">4</span><span class="p1">2</span></div>
+        <div class="minichips"><span class="mchip b">백의 자리 7</span><span class="mchip g">십의 자리 4</span><span class="mchip o">일의 자리 2</span></div>
+        <div class="minichips"><span class="mchip b">가장 큰 수부터 차례대로!</span></div>
+      </section>
+    </article>
+
+    <!-- 7장: 오늘의 핵심 · 잘했어요! -->
+    <article class="slide" data-slide="7">
+      <section class="card" data-state="1" data-caption="오늘의 핵심! ① 자리는 왼쪽부터 백의 자리, 십의 자리, 일의 자리예요.">
+        <div class="kicker">오늘의 핵심 ①</div>
+        <div class="read-order"><span class="ro b">백</span><span class="arr">→</span><span class="ro g">십</span><span class="arr">→</span><span class="ro o">일</span></div>
+      </section>
+      <section class="card" data-state="2" data-caption="② 345는 300 + 40 + 5예요.">
+        <div class="kicker">오늘의 핵심 ②</div>
+        <div class="eq"><span class="p100">300</span><span class="op">+</span><span class="p10">40</span><span class="op">+</span><span class="p1">5</span><span class="op">=</span><span class="digits"><span class="p100">3</span><span class="p10">4</span><span class="p1">5</span></span></div>
+      </section>
+      <section class="card" data-state="3" data-caption="③ 605의 0처럼 빈자리를 지켜 주는 0도 꼭 써 줘요.">
+        <div class="kicker">오늘의 핵심 ③</div>
+        <div class="num big"><span class="p100">6</span><span class="p10 zero-box">0</span><span class="p1">5</span></div>
+        <h2 class="mid"><span class="p10">0</span>은 빈자리를 지켜 줘요!</h2>
+      </section>
+      <section class="card" data-state="4" data-caption="다온아, 오늘 정말 잘했어요! 하늘냥 선생님이 아주 자랑스러워요.">
+        <div class="kicker">오늘도 수고했어요</div>
+        <h2 class="huge-title">잘했어요!</h2>
+        <p class="mid">다온아, 정말 잘했어요!</p>
+      </section>
+    </article>
+  </div>
+    <div class="corner-cat" id="teacherBar" data-side="right">
+      <button class="avatar" id="avatarBtn" type="button" aria-label="하늘냥 선생님 — 누르면 재생하거나 멈춰요">
+        <span class="cat-bob" id="catBob" data-show="react" data-cat="default">
+          <img class="lip lip-closed" src="../../assets/cat/cat_study.webp" alt="" width="88" height="88">
+          <img class="lip lip-mid" src="../../assets/cat/cat_talk_mid.webp" alt="" width="88" height="88">
+          <img class="lip lip-open" src="../../assets/cat/cat_talk_open.webp" alt="" width="88" height="88">
+          <img class="lip lip-react" id="catReact" src="../../assets/cat/cat_default.webp" alt="" width="88" height="88">
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <div class="prog-wrap" aria-hidden="true"><div class="prog-bar" id="progBar"></div></div>
+
+  <div class="controls">
+    <div class="ctrl-left">
+      <button class="btn" type="button" id="prevBtn">이전</button>
+      <button class="btn primary" type="button" id="playBtn">▶ 재생</button>
+      <button class="btn" type="button" id="nextBtn">다음</button>
+    </div>
+    <button class="btn speed" type="button" id="speedBtn" aria-label="배속 바꾸기">배속 1.0×</button>
+    <span class="status" id="status">1 / 7</span>
+  </div>
+
+  <div class="section">
+    <h2>장면 바로 가기</h2>
+    <div class="chapters" id="chapters"></div>
+    <p class="note">카드·선생님·재생 버튼을 누르면 재생하거나 멈춰요. 멈춘 자리에서 다시 이어서 재생되고, 선생님 입도 소리에 맞춰 움직이다가 멈추면 바로 다물어요. 배속은 0.9× · 1.0× · 1.1×로 바뀌어요.</p>
+  </div>
+
+  <div class="section">
+    <h2>오늘의 핵심 세 가지</h2>
+    <ul class="keys">
+      <li>① 자리는 왼쪽부터 <b class="p100">백</b> → <b class="p10">십</b> → <b class="p1">일</b>의 자리예요.</li>
+      <li>② 345 = 300 + 40 + 5 (100이 3개 · 10이 4개 · 1이 5개)</li>
+      <li>③ 605의 0처럼 빈자리를 지켜 주는 0도 꼭 써야 해요!</li>
+    </ul>
+  </div>
+
+  <div class="actions">
+    <a class="act primary" href="#" onclick="daonVoiceBack();return false;">다 들었어요! 공부 화면으로</a>
+  </div>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<script src="../voice-bridge.js"></script>
+<script src="timeline.js"></script>
+<script>
+(function () {
+  var T = window.__TIMELINE__;
+  var SPEEDS = [0.9, 1.0, 1.1];
+  var speedIdx = 1;
+  var STATE_CAT = {
+    1: ['talk', 'talk', 'talk', 'talk'],
+    2: ['talk', 'talk', 'talk', 'talk'],
+    3: ['talk', 'talk', 'talk', 'happy'],
+    4: ['talk', 'talk', 'talk', 'cheer'],
+    5: ['talk', 'talk', 'talk', 'happy'],
+    6: ['talk', 'talk', 'talk', 'happy'],
+    7: ['talk', 'talk', 'talk', 'cheer']
+  };
+  var REACT_SRC = {
+    default: '../../assets/cat/cat_default.webp',
+    happy: '../../assets/cat/cat_happy.webp',
+    cheer: '../../assets/cat/cat_cheer.webp'
+  };
+  var audio = document.getElementById('audio');
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var playBtn = document.getElementById('playBtn');
+  var prevBtn = document.getElementById('prevBtn');
+  var nextBtn = document.getElementById('nextBtn');
+  var speedBtn = document.getElementById('speedBtn');
+  var statusEl = document.getElementById('status');
+  var progBar = document.getElementById('progBar');
+  var captionEl = document.getElementById('caption');
+  var sceneTag = document.getElementById('sceneTag');
+  var chaptersEl = document.getElementById('chapters');
+  var teacherBar = document.getElementById('teacherBar');
+  var avatarBtn = document.getElementById('avatarBtn');
+  var catBob = document.getElementById('catBob');
+  var catReact = document.getElementById('catReact');
+  var sideLeft = document.getElementById('sideLeft');
+  var sideRight = document.getElementById('sideRight');
+
+  var idx = 0, state = 0, playing = false, started = false, side = 'right';
+  var rafId = 0, lastFrame = 0, lastLip = 0, mouth = 'closed';
+  var lipMode = 'fallback';
+  var lipToggles = 0;
+  var audioCtx = null, analyser = null, buf = null;
+
+  window.__LIP__ = { toggles: 0, mouth: 'closed', mode: 'fallback' };
+
+  // ---------- 장면 칩 ----------
+  var chBtns = T.map(function (s, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ch-btn' + (i === 0 ? ' active' : '');
+    b.innerHTML = '<span class="ch-num">' + (i + 1) + '장면</span><span class="ch-name">' + s.name + '</span>';
+    b.addEventListener('click', function () { loadSlide(i, true); });
+    chaptersEl.appendChild(b);
+    return b;
+  });
+
+  // ---------- 입 모양 ----------
+  function setMouth(name) {
+    if (mouth === name && catBob.dataset.show === name) return;
+    if (catBob.dataset.show !== 'react' && name !== mouth) {
+      lipToggles += 1;
+      window.__LIP__.toggles = lipToggles;
+    }
+    mouth = name;
+    catBob.dataset.show = name;
+    catBob.dataset.cat = 'talk';
+    catBob.dataset.mouth = name;
+    window.__LIP__.mouth = name;
+    avatarBtn.dataset.mouth = name;
+  }
+  function setReactCat(name) {
+    if (catBob.dataset.show !== 'react' || catBob.dataset.cat !== name) {
+      catReact.src = REACT_SRC[name] || REACT_SRC.default;
+      catBob.dataset.show = 'react';
+      catBob.dataset.cat = name;
+      catBob.dataset.mouth = 'none';
+      window.__LIP__.mouth = 'none';
+      avatarBtn.dataset.mouth = 'none';
+      mouth = 'closed';
+    }
+  }
+
+  function ensureAnalyser() {
+    // WebView/iOS에서 createMediaElementSource(audio)가 소리를 막는 문제를 피하기 위해
+    // 순수 <audio> 재생 + 사전 계산된 실제 음성 RMS 엔벨로프(timeline.js)로 립싱크합니다.
+    lipMode = 'fallback';
+    window.__LIP__.mode = 'fallback';
+  }
+
+  function envLevelAt(t) {
+    var tl = T[idx];
+    var i = Math.floor(t / tl.envHop);
+    if (i < 0 || i >= tl.envelope.length) return 0;
+    return tl.envelope.charCodeAt(i) - 48;
+  }
+
+  // 실제 소리(음량) 기반 립싱크: AudioContext가 있을 때만 AnalyserNode 사용
+  function analyserLevel() {
+    analyser.getByteTimeDomainData(buf);
+    var sum = 0;
+    for (var i = 0; i < buf.length; i++) {
+      var v = (buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    return Math.sqrt(sum / buf.length) * 3.2;
+  }
+
+  function updateLip(t) {
+    var st = STATE_CAT[idx + 1][state];
+    if (st !== 'talk') return; // happy/cheer/react 프레임은 입 애니메이션 없음
+    var name;
+    if (lipMode === 'analyser' && analyser && audioCtx && audioCtx.state === 'running') {
+      var lvl = analyserLevel();
+      name = lvl > 0.075 ? 'open' : (lvl > 0.028 ? 'mid' : 'closed');
+      window.__LIP__.level = Math.round(lvl * 1000) / 1000;
+    } else {
+      // 폴백: 실제 음성의 쉼(쉼표·문장 끝)에서는 닫히고, 말하는 동안은 약 190ms 리듬으로 벌렸다 오므렸다
+      var lv = envLevelAt(t);
+      if (lv < 2) name = 'closed';
+      else name = (Math.floor(t * 1000 / 190) % 2 === 0) ? 'open' : 'mid';
+    }
+    setMouth(name);
+  }
+
+  // ---------- 카드/자막 ----------
+  function activeCards() {
+    return slides[idx].querySelectorAll('.card');
+  }
+  function paintState() {
+    var cards = activeCards();
+    var cap = '';
+    for (var i = 0; i < cards.length; i++) {
+      var on = (i === state);
+      cards[i].classList.toggle('show', on);
+      cards[i].setAttribute('aria-hidden', on ? 'false' : 'true');
+      if (on) cap = cards[i].dataset.caption || '';
+    }
+    if (captionEl) captionEl.textContent = cap;
+    var tl = T[idx];
+    if (sceneTag) sceneTag.textContent = (idx + 1) + '/' + T.length + ' · ' + tl.name;
+    // 하늘냥 표정/입
+    if (idx === 0 && state === 0 && !started) {
+      setReactCat('default');
+    } else {
+      var st = STATE_CAT[idx + 1][state];
+      if (st === 'talk') {
+        setMouth(playing ? mouth : 'closed');
+      } else {
+        setReactCat(st);
+      }
+    }
+    prevBtn.disabled = (idx === 0);
+    nextBtn.disabled = (idx === T.length - 1);
+    statusEl.textContent = (idx + 1) + ' / ' + T.length;
+    for (var k = 0; k < chBtns.length; k++) chBtns[k].classList.toggle('active', k === idx);
+    playBtn.textContent = playing ? '⏸ 일시정지' : (audio.currentTime > 0.05 && started && !audio.ended ? '▶ 이어 재생' : '▶ 재생');
+    teacherBar.classList.toggle('playing', playing);
+  }
+
+  function stateForTime(t) {
+    var beats = T[idx].beats;
+    var s = 0;
+    for (var i = 0; i < beats.length; i++) if (t + 0.02 >= beats[i]) s = i;
+    return s;
+  }
+  function syncToTime(t) {
+    var s = stateForTime(t);
+    if (s !== state) {
+      state = s;
+      paintState();
+    }
+  }
+  function updateProgress() {
+    var d = T[idx].duration || audio.duration || 0;
+    if (d) progBar.style.width = Math.max(0, Math.min(100, audio.currentTime / d * 100)).toFixed(1) + '%';
+  }
+
+  // ---------- 재생 루프 ----------
+  function tick(ts) {
+    if (!playing) return;
+    if (ts - lastFrame > 30) {
+      lastFrame = ts;
+      syncToTime(audio.currentTime);
+      updateProgress();
+      if (ts - lastLip > 60) {
+        lastLip = ts;
+        updateLip(audio.currentTime);
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+  function startLoop() { cancelAnimationFrame(rafId); lastFrame = 0; lastLip = 0; rafId = requestAnimationFrame(tick); }
+  function stopLoop() { cancelAnimationFrame(rafId); rafId = 0; }
+
+  // ---------- 장면 이동 ----------
+  function loadSlide(i, autoplay) {
+    stopLoop();
+    playing = false;
+    idx = Math.max(0, Math.min(T.length - 1, i));
+    state = 0;
+    mouth = 'closed';
+    audio.pause();
+    audio.src = T[idx].audio;
+    audio.load();
+    audio.playbackRate = SPEEDS[speedIdx];
+    progBar.style.width = '0%';
+    for (var k = 0; k < slides.length; k++) slides[k].classList.toggle('active', k === idx);
+    paintState();
+    if (autoplay) {
+      started = true;
+      ensureAnalyser();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      audio.play().then(function () {
+        playing = true;
+        paintState();
+        startLoop();
+      }).catch(function () {
+        playing = false;
+        paintState();
+      });
+    }
+  }
+
+  function togglePlay() {
+    if (playing) {
+      audio.pause();
+      return;
+    }
+    if (idx === 0 && state === 0) started = true;
+    ensureAnalyser();
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    audio.playbackRate = SPEEDS[speedIdx];
+    var p = audio.play();
+    if (p && p.then) {
+      p.then(function () { playing = true; paintState(); startLoop(); })
+       .catch(function () { playing = false; paintState(); });
+    }
+  }
+
+  // ---------- 이벤트 ----------
+  audio.addEventListener('timeupdate', function () {
+    syncToTime(audio.currentTime);
+    updateProgress();
+  });
+  audio.addEventListener('play', function () {
+    started = true;
+    playing = true;
+    teacherBar.classList.add('playing');
+    paintState();
+    startLoop();
+  });
+  audio.addEventListener('pause', function () {
+    if (audio.ended) return;
+    playing = false;
+    stopLoop();
+    if (STATE_CAT[idx + 1][state] === 'talk') setMouth('closed');
+    paintState();
+  });
+  audio.addEventListener('ended', function () {
+    try { window.DaonVoice && DaonVoice.sceneEnded("u1", idx, T.length); } catch (e) {}
+    playing = false;
+    stopLoop();
+    if (STATE_CAT[idx + 1][state] === 'talk') setMouth('closed');
+    window.__LIP__.mouth = (STATE_CAT[idx + 1][state] === 'talk') ? 'closed' : 'none';
+    if (idx < T.length - 1) {
+      loadSlide(idx + 1, true);
+    } else {
+      progBar.style.width = '100%';
+      paintState();
+    }
+  });
+
+  stage.addEventListener('click', togglePlay);
+  stage.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); togglePlay(); }
+  });
+  avatarBtn.addEventListener('click', function (e) { e.stopPropagation(); togglePlay(); });
+  playBtn.addEventListener('click', togglePlay);
+  prevBtn.addEventListener('click', function () { loadSlide(idx - 1, playing); });
+  nextBtn.addEventListener('click', function () { loadSlide(idx + 1, playing); });
+  speedBtn.addEventListener('click', function () {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    audio.playbackRate = SPEEDS[speedIdx];
+    speedBtn.textContent = '배속 ' + SPEEDS[speedIdx].toFixed(1) + '×';
+  });
+  function setSide(s) {
+    side = (s === 'left') ? 'left' : 'right';
+    teacherBar.dataset.side = side;
+    if (sideLeft) { sideLeft.classList.toggle('on', side === 'left'); sideLeft.setAttribute('aria-pressed', side === 'left' ? 'true' : 'false'); }
+    if (sideRight) { sideRight.classList.toggle('on', side === 'right'); sideRight.setAttribute('aria-pressed', side === 'right' ? 'true' : 'false'); }
+    document.documentElement.dataset.catSide = side;
+  }
+  if (sideLeft) sideLeft.addEventListener('click', function () { setSide('left'); });
+  if (sideRight) sideRight.addEventListener('click', function () { setSide('right'); });
+
+  // ---------- 시작 ----------
+  audio.src = T[0].audio;
+  audio.playbackRate = SPEEDS[speedIdx];
+  for (var s = 0; s < slides.length; s++) slides[s].classList.toggle('active', s === 0);
+  setSide('right');
+  paintState();
+  speedBtn.textContent = '배속 ' + SPEEDS[speedIdx].toFixed(1) + '×';
+})();
+</script>
+</body>
+</html>
