@@ -85,6 +85,8 @@
     try { var log = JSON.parse(Store.getItem(VOICE_KEY) || "{}") || {}; return !!(log[id] && log[id].done); } catch (e) { return false; }
   }
   function voiceTimeLabel(sec) { var s = Math.round(Number(sec) || 0); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
+  // v8 보완: "3:04 만에" 대신 아이가 읽기 쉬운 "3분 정도면" (단원별 실제 길이 반올림, 최소 1분)
+  function voiceMinPhrase(sec) { return Math.max(1, Math.round((Number(sec) || 0) / 60)) + "분 정도면"; }
   function openVoice(v, taskKey, dateKey) {
     if (!v || !v.available) return;
     try {
@@ -2045,7 +2047,7 @@
         '<div class="voice-row-text">' +
         '<div class="voice-title-line"><strong class="voice-title">' + esc(unitNo + "단원 " + v.title) + '</strong>' +
         (done ? '<span class="voice-done-badge" data-testid="voice-done-' + v.id + '">' + ICONS.check + '들었어요</span>' : '') + '</div>' +
-        '<p class="voice-sub">하늘냥 선생님이 ' + Math.max(1, Math.round(v.seconds / 60)) + '분 만에 알려 줘요</p>' +
+        '<p class="voice-sub">하늘냥 선생님이 ' + voiceMinPhrase(v.seconds) + ' 알려 줘요</p>' +
         '</div></div>' +
         '<button class="voice-cta" data-action="open-voice" data-voice="' + v.id + '" data-testid="voice-cta-' + v.id + '">' +
         ICONS.audio + '<span>' + esc(btnLabel) + '</span></button>' +
@@ -3749,7 +3751,7 @@
       if (voiceLec && !voiceDone(voiceLec.id)) {
         openModal({
           title: "하늘냥 음성 강의를 먼저 들어 볼까요?",
-          body: "하늘냥 선생님이 " + voiceTimeLabel(voiceLec.seconds) + " 만에 알려 줘요. 듣고 풀면 더 잘 기억해요!",
+          body: "하늘냥 선생님이 " + voiceMinPhrase(voiceLec.seconds) + " 알려 줘요. 듣고 풀면 더 잘 기억해요!",
           confirmText: "듣고 풀기",
           cancelText: "바로 풀기",
           onConfirm: function () { state.modal = null; modalConfirmCb = null; modalCancelCb = null; openVoice(voiceLec, voiceCs.taskKey, voiceCs.dateKey); },
