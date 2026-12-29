@@ -12,7 +12,7 @@
  *    daon-audio-v1 은 앱 버전(CACHE_NAME)과 따로 살아남는다 — activate 에서 지우지 않는다.
  *    ※ 음원 파일을 교체하면 AUDIO_CACHE 이름을 daon-audio-v2 로 올린다(README 규칙).
  */
-const CACHE_NAME = 'daon-cache-v8';
+const CACHE_NAME = 'daon-cache-v9';
 const AUDIO_CACHE = 'daon-audio-v1';
 
 // 첫 설치 때 미리 받아 둘 핵심 파일(오프라인에서도 첫 화면이 열리도록)
