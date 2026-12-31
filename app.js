@@ -72,10 +72,10 @@
   ];
   // v1.6 80% 통과 게이트 · 약점 보강 — 5문항 중 4개(80%) 이상이면 통과 (정수 비교)
   var GATE = { total: 5, passNum: 4 };
-  // ============================================================ 하늘냥 음성 강의 (daon-cache-v8 · 안 A 서브페이지)
-  var VOICE_GATE = "soft"; // "off" | "soft" | "strict" — 추천 soft: 잠금 없이 안내 모달만
+  // ============================================================ 하늘냥 음성 강의 (daon-cache-v9 · 시작하기 직행)
+  // v9: '시작하기' → 하늘냥 음성·판서 강의 직행. '먼저 들어 볼까요?' 안내 모달은 쓰지 않는다.
   var VOICE_KEY = "daily_study_voice_log"; // 완청 기록 — 신규 키 하나만 추가(기존 daily_study_* 키 무변경)
-  var VOICE_RETURN_KEY = "daily_study_return_task"; // 개념 화면에서 열었을 때 돌아올 과제(세션 저장)
+  var VOICE_RETURN_KEY = "daily_study_return_task"; // 강의 ↔ 앱 복귀표(세션 저장) — { taskKey, dateKey, from, action? }
   var VOICE = (window.__VOICE_LECTURES__ && window.__VOICE_LECTURES__.lectures) || [];
   var VOICE_BY_KEY = {}, VOICE_BY_ID = {};
   VOICE.forEach(function (v) { if (v && v.key) VOICE_BY_KEY[v.key] = v; if (v && v.id) VOICE_BY_ID[v.id] = v; });
@@ -87,10 +87,25 @@
   function voiceTimeLabel(sec) { var s = Math.round(Number(sec) || 0); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
   // v8 보완: "3:04 만에" 대신 아이가 읽기 쉬운 "3분 정도면" (단원별 실제 길이 반올림, 최소 1분)
   function voiceMinPhrase(sec) { return Math.max(1, Math.round((Number(sec) || 0) / 60)) + "분 정도면"; }
-  function openVoice(v, taskKey, dateKey) {
+  // 오늘 과제 하나에 맞는 음성 강의의 개념 키 (수학: 단원, 영어: 유형)
+  function voiceCategoryForTask(t) {
+    if (!t) return null;
+    if (t.subject === "math") return t.gateCategory || (t.unit ? unitCategory(t.unit) : null) || (t.fillCategories && t.fillCategories[0]) || null;
+    if (t.subject === "english") return t.gateCategory || (t.categories && t.categories[0]) || null;
+    return null;
+  }
+  // '시작하기'에서 바로 열 강의 — 수학·영어 학습 과제만. 금요일 오답 재도전(retry)·토요일 미니테스트(test)는 제외.
+  function taskDirectVoice(task) {
+    if (!task) return null;
+    if (task.key === "test" || task.retry) return null;
+    if (task.subject !== "math" && task.subject !== "english") return null;
+    var cat = voiceCategoryForTask(task);
+    return cat ? voiceForCategory(cat) : null;
+  }
+  function openVoice(v, taskKey, dateKey, from) {
     if (!v || !v.available) return;
     try {
-      if (taskKey) sessionStorage.setItem(VOICE_RETURN_KEY, JSON.stringify({ taskKey: taskKey, dateKey: dateKey }));
+      if (taskKey) sessionStorage.setItem(VOICE_RETURN_KEY, JSON.stringify({ taskKey: taskKey, dateKey: dateKey, from: from || "start" }));
       else sessionStorage.removeItem(VOICE_RETURN_KEY);
     } catch (e) { /* ignore */ }
     location.href = v.href;
@@ -983,9 +998,13 @@
   });
   window.addEventListener("online", function () { syncKick(); });
   window.addEventListener("pagehide", function () { syncFlush(); });
-  // v8: 하늘냥 음성 강의에서 뒤로(BFCache 복귀) — 완청 배지·버튼 상태를 다시 그린다
+  // v9: 하늘냥 음성 강의에서 돌아올 때(BFCache 복귀) — 복귀표(action)가 있으면 문제/개념 화면으로, 없으면 홈을 다시 그린다
   window.addEventListener("pageshow", function (ev) {
-    if (ev.persisted) { try { render(); } catch (e) { /* ignore */ } }
+    if (!ev.persisted) return;
+    try {
+      if (window.__dailyStudyReady && consumeVoiceReturn()) return;
+      render();
+    } catch (e) { try { render(); } catch (e2) { /* ignore */ } }
   });
 
   function cryptoAvailable() {
@@ -2023,9 +2042,7 @@
     var cats = [], seen = {};
     (tasks || []).forEach(function (t) {
       if (!t) return;
-      var cat = null;
-      if (t.subject === "math") cat = t.gateCategory || (t.unit ? unitCategory(t.unit) : null) || (t.fillCategories && t.fillCategories[0]) || null;
-      else if (t.subject === "english") cat = t.gateCategory || (t.categories && t.categories[0]) || null;
+      var cat = voiceCategoryForTask(t);
       if (cat && !seen[cat]) { seen[cat] = 1; cats.push(cat); }
     });
     if (dayKey === "sat" && mst) {
@@ -2066,7 +2083,7 @@
     var done = voiceDone(v.id);
     var label = done ? "다 들었어요 · 다시 듣기" : "하늘냥 음성 강의 듣기";
     return '<button class="voice-btn' + (done ? " done" : "") + '" data-action="open-voice" data-voice="' + v.id + '"' +
-      (s && s.taskKey ? ' data-task-key="' + esc(s.taskKey) + '" data-date-key="' + esc(s.dateKey) + '"' : '') +
+      (s && s.taskKey ? ' data-task-key="' + esc(s.taskKey) + '" data-date-key="' + esc(s.dateKey) + '" data-from="concept"' : ' data-from="card"') +
       ' data-testid="voice-open-btn">' +
       '<span class="voice-btn-pic" aria-hidden="true"><img src="assets/cat/cat_talk_mid.webp" alt="" width="30" height="30"></span>' +
       '<span class="voice-btn-label">' + esc(label) + '</span>' +
@@ -2954,7 +2971,11 @@
   }
 
   // ============================================================ 동작들
-  function startTask(taskKey) {
+  // v9: 시작하기 직행 — 수학·영어 과제는 개념 화면 대신 오늘 단원의 하늘냥 음성·판서 강의를 바로 연다.
+  //  opts.direct: "quiz" → 강의에서 '문제로 가기/문제 풀기'로 돌아옴 (개념 건너뛰고 바로 startProblems())
+  //               "concept" → 강의에서 '개념 다시 보기'/뒤로 돌아옴 (글로 된 개념 화면)
+  function startTask(taskKey, opts) {
+    opts = opts || {};
     var now = new Date();
     var tasks = getTasks(state.child, now);
     var task = null;
@@ -2962,6 +2983,19 @@
     if (!task) { toast("오늘은 이 학습이 없어요."); return; }
     var s = buildSession(state.child, task, now);
     if (!s) { toast("풀 문제를 찾지 못했어요."); return; }
+    // 금요일 오답 재도전·토요일 미니테스트는 개념·강의 없이 문제로 바로 간다.
+    var toProblems = (opts.direct === "quiz") || (opts.direct !== "concept" && (task.key === "test" || !!task.retry));
+    if (toProblems) {
+      state.conceptTab = null;
+      state.conceptSlide = 0;
+      state.session = s;
+      startProblems();
+      return;
+    }
+    if (opts.direct !== "concept") {
+      var lec = taskDirectVoice(task);
+      if (lec) { openVoice(lec, task.key, fmtDate(now), "start"); return; }
+    }
     enterConceptStep(s);
   }
 
@@ -3743,23 +3777,13 @@
       if (!isNaN(slIdx)) { state.conceptSlide = slIdx; render(); }
     } else if (action === "open-voice") {
       var voicePick = voiceForId(el.getAttribute("data-voice"));
-      if (voicePick) openVoice(voicePick, el.getAttribute("data-task-key") || null, el.getAttribute("data-date-key") || null);
-    } else if (action === "concept-done") {
-      var voiceCs = state.session;
-      var voiceCat = state.conceptTab || (voiceCs ? (conceptCategoriesForSession(voiceCs)[0] || null) : null);
-      var voiceLec = (VOICE_GATE === "soft" && voiceCs) ? voiceForCategory(voiceCat) : null;
-      if (voiceLec && !voiceDone(voiceLec.id)) {
-        openModal({
-          title: "하늘냥 음성 강의를 먼저 들어 볼까요?",
-          body: "하늘냥 선생님이 " + voiceMinPhrase(voiceLec.seconds) + " 알려 줘요. 듣고 풀면 더 잘 기억해요!",
-          confirmText: "듣고 풀기",
-          cancelText: "바로 풀기",
-          onConfirm: function () { state.modal = null; modalConfirmCb = null; modalCancelCb = null; openVoice(voiceLec, voiceCs.taskKey, voiceCs.dateKey); },
-          onCancel: function () { state.modal = null; modalConfirmCb = null; modalCancelCb = null; startProblems(); }
-        });
-      } else {
-        startProblems();
+      if (voicePick) {
+        var vTask = el.getAttribute("data-task-key") || null;
+        openVoice(voicePick, vTask, el.getAttribute("data-date-key") || null, el.getAttribute("data-from") || (vTask ? "concept" : "card"));
       }
+    } else if (action === "concept-done") {
+      // v9: '먼저 들어 볼까요?' 안내창(soft 모달) 없이 바로 문제로 넘어간다.
+      startProblems();
     } else if (action === "concept-exit") {
       stopTimer();
       state.session = null;
@@ -3989,7 +4013,33 @@
     if (btn && !btn.disabled) btn.click();
   });
 
+  // ============================================================ 시작 돌아오기 (v9)
+  // 강의 → 앱 복귀표(sessionStorage)를 한 번만 소비한다.
+  //   action "quiz"    → 오늘 과제 세션을 다시 만들고 개념을 건너뛰고 startProblems()
+  //   action "concept" → 글로 된 개념 화면(enterConceptStep) — 개념 화면에서 강의로 갔을 때의 뒤로 가기 포함
+  //   action 없음       → 그냥 뒤로(← · 기기 뒤로 가기) — 아무 동작 없이 홈을 그대로 보여 준다
+  // BFCache 복귀(pageshow persisted)든 새로고침(init)이든 같은 함수를 쓴다.
+  function consumeVoiceReturn() {
+    var raw = null;
+    try { raw = sessionStorage.getItem(VOICE_RETURN_KEY); } catch (e) { return false; }
+    if (!raw) return false;
+    try { sessionStorage.removeItem(VOICE_RETURN_KEY); } catch (e) { /* ignore */ }
+    var ret = null;
+    try { ret = JSON.parse(raw); } catch (e) { return false; }
+    if (!ret || !ret.taskKey) return false;
+    if (ret.dateKey !== fmtDate(new Date())) return false; // 다른 날의 복귀표는 버린다
+    var action = ret.action || (ret.from === "concept" ? "concept" : null);
+    if (action !== "quiz" && action !== "concept") return false;
+    var hasTask = false;
+    getTasks("daon", new Date()).forEach(function (t) { if (t.key === ret.taskKey) hasTask = true; });
+    if (!hasTask) return false;
+    startTask(ret.taskKey, { direct: action });
+    return true;
+  }
+
   // ============================================================ 시작
+  // v9: 강의에서 돌아올 때 화면을 맨 위부터 보여 주기 위해 브라우저 스크롤 복원을 끈다(앱이 scrollScreenTop으로 직접 맞춘다).
+  try { if (window.history && "scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) { /* ignore */ }
   function init() {
     var bankReady = window.__QUESTION_BANK__ ? Promise.resolve(window.__QUESTION_BANK__) :
       fetch("question-bank.json").then(function (r) {
@@ -4005,23 +4055,14 @@
       state.records = loadRecords("daon");
       state.screen = "home";
       state.tab = "home";
-      render();
+      window.__dailyStudyReady = true;
+      // v9: 강의에서 '문제로 가기'·'개념 다시 보기'·'다 들었어요'로 돌아왔으면 바로 그 화면으로 (홈 깜빡임 없음)
+      var resumed = false;
+      try { resumed = consumeVoiceReturn(); } catch (e) { resumed = false; }
+      if (!resumed) render();
       syncLoad();
       syncSeedIdx();
       syncBoot();
-      // v8: 하늘냥 음성 강의에서 돌아왔을 때(BFCache 없이 재로드) — 오늘 과제면 그 과제의 개념 화면으로 복귀
-      try {
-        var retRaw = sessionStorage.getItem(VOICE_RETURN_KEY);
-        if (retRaw) {
-          sessionStorage.removeItem(VOICE_RETURN_KEY);
-          var ret = JSON.parse(retRaw);
-          if (ret && ret.dateKey === fmtDate(new Date())) {
-            var retKey = null;
-            getTasks("daon", new Date()).forEach(function (t) { if (t.key === ret.taskKey) retKey = t.key; });
-            if (retKey) startTask(retKey);
-          }
-        }
-      } catch (e) { /* ignore */ }
       window.__dailyStudyReady = true;
     }).catch(function () {
       var root = document.getElementById("app");

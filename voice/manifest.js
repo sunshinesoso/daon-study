@@ -1,7 +1,7 @@
 /* 다온이 개념+매일 학습 — 하늘냥 음성 강의 매니페스트 (daon-cache-v9)
  * key 는 concepts.js 의 최상위 단원/유형 키와 정확히 같다.
- * 1~8단원: available true (voice/u1~u8 — 수학 1~6 · 영어 7·8). 9~10단원 영어: 아직 available false — 버튼이 그려지지 않는다.
- * 9~10 합류는 voice/u9~u10 폴더 복사 + 아래 4개 항목의 실측값/available true 수정으로 끝난다. */
+ * 1~10단원: 전부 available true (voice/u1~u10 — 수학 1~6 · 영어 7~10).
+ *   u9 6장면 192.98초(복수 -s) · u10 6장면 178.15초(소유격 he/she/his/her) — timeline.js 실측 합계. */
 window.__VOICE_LECTURES__ = {
  "version": 1,
  "lectures": [
@@ -158,10 +158,17 @@ window.__VOICE_LECTURES__ = {
    "key": "복수 -s",
    "title": "복수형 -s",
    "href": "voice/u9/",
-   "scenes": 0,
-   "seconds": 0,
-   "mp3": [],
-   "available": false
+   "scenes": 6,
+   "seconds": 193.0,
+   "mp3": [
+    "s1.mp3",
+    "s2.mp3",
+    "s3.mp3",
+    "s4.mp3",
+    "s5.mp3",
+    "s6.mp3"
+   ],
+   "available": true
   },
   {
    "id": "u10",
@@ -169,10 +176,17 @@ window.__VOICE_LECTURES__ = {
    "key": "소유격(he/she/his/her)",
    "title": "he/she/his/her",
    "href": "voice/u10/",
-   "scenes": 0,
-   "seconds": 0,
-   "mp3": [],
-   "available": false
+   "scenes": 6,
+   "seconds": 178.1,
+   "mp3": [
+    "s1.mp3",
+    "s2.mp3",
+    "s3.mp3",
+    "s4.mp3",
+    "s5.mp3",
+    "s6.mp3"
+   ],
+   "available": true
   }
  ]
 };

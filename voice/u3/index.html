@@ -571,6 +571,23 @@ button { font-family: inherit; color: inherit; }
 .top .brand { flex: 1 1 auto; }
 .top .brand h1 { font-size: clamp(16.5px, 5.1vw, 22px); word-break: keep-all; }
 .actions { grid-template-columns: 1fr; }
+
+/* v9 시작하기 직행 — 큰 재생 버튼 · 완청 패널 · 강의 중간 작은 버튼 */
+.big-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30; display: none; align-items: center; justify-content: center; min-width: 196px; min-height: 70px; padding: 14px 30px; border: 0; border-radius: 999px; background: var(--primary); color: #fff; font-family: Jua, Pretendard, sans-serif; font-size: 28px; font-weight: 400; letter-spacing: .01em; box-shadow: 0 12px 30px rgba(47,123,246,.45), 0 0 0 7px rgba(255,255,255,.78); cursor: pointer; }
+.big-play.show { display: inline-flex; animation: bigPlayPulse 1.5s ease-in-out infinite; }
+.big-play:active { transform: translate(-50%, -50%) scale(.97); }
+@keyframes bigPlayPulse { 0%, 100% { box-shadow: 0 12px 30px rgba(47,123,246,.45), 0 0 0 7px rgba(255,255,255,.78); } 50% { box-shadow: 0 14px 34px rgba(47,123,246,.55), 0 0 0 13px rgba(47,123,246,.16); } }
+.quick-links { display: none; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+.quick-links.show { display: flex; }
+.quick-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 6px 13px; border-radius: 999px; border: 1.5px solid var(--line); background: #fff; color: var(--primary-dark); font-family: inherit; font-size: 13.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.quick-link:active { transform: scale(.97); }
+.done-panel { position: absolute; left: 12px; right: 12px; bottom: 12px; z-index: 25; display: none; flex-direction: column; align-items: center; gap: 6px; padding: 14px 14px 8px; border-radius: 22px; background: rgba(255,255,255,.97); border: 2px solid var(--primary-soft); box-shadow: 0 12px 30px rgba(23,32,51,.18); text-align: center; }
+.done-panel.show { display: flex; }
+.done-panel strong { font-family: Jua, Pretendard, sans-serif; font-weight: 400; font-size: 20px; color: var(--primary-dark); }
+.done-panel p { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.done-panel .done-go { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 56px; margin-top: 2px; border: 0; border-radius: 16px; background: var(--primary); color: #fff; font-family: Jua, Pretendard, sans-serif; font-size: 23px; cursor: pointer; box-shadow: 0 8px 18px rgba(47,123,246,.32); }
+.done-panel .done-go:active { transform: scale(.98); }
+.done-panel .done-again { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 4px 14px; border: 0; background: transparent; color: var(--muted); font-family: inherit; font-size: 13px; font-weight: 700; text-decoration: underline; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -641,6 +658,13 @@ button { font-family: inherit; color: inherit; }
 
   <div class="stage-wrap">
   <div class="stage" id="stage" role="button" tabindex="0" aria-label="판서 카드 — 누르면 재생하거나 멈춰요">
+    <button class="big-play" id="bigPlay" type="button" data-testid="big-play" aria-label="강의 재생">▶ 재생</button>
+    <div class="done-panel" id="donePanel" data-testid="done-panel" role="status">
+      <strong>다 들었어요! 정말 잘했어요</strong>
+      <p>이제 배운 내용을 문제로 풀어 봐요.</p>
+      <button class="done-go" id="doneGo" type="button" data-testid="voice-finish-quiz" onclick="return daonVoiceReturn('quiz')">문제 풀기</button>
+      <button class="done-again" id="doneAgain" type="button" data-testid="voice-done-again">처음부터 다시 듣기</button>
+    </div>
     <!-- 1장: 표지 · 하늘냥 인사 -->
     <article class="slide" data-slide="1">
       <!-- 1장: 표지 · 하늘냥 인사 (s1.mp3 23.316s, 카드 6장 — 2026-12-27 시안) -->
@@ -837,6 +861,12 @@ button { font-family: inherit; color: inherit; }
     <span class="status" id="status">1 / 7</span>
   </div>
 
+  <div class="quick-links" id="quickLinks" data-testid="quick-links">
+    <button class="quick-link" id="quickConcept" type="button" data-testid="voice-quick-concept" onclick="return daonVoiceReturn('concept')">개념 다시 보기</button>
+    <button class="quick-link" id="quickQuiz" type="button" data-testid="voice-quick-quiz" onclick="return daonVoiceReturn('quiz')">문제로 가기</button>
+  </div>
+
+
   <div class="section">
     <h2>장면 바로 가기</h2>
     <div class="chapters" id="chapters"></div>
@@ -853,7 +883,7 @@ button { font-family: inherit; color: inherit; }
   </div>
 
   <div class="actions">
-    <a class="act primary" href="#" onclick="daonVoiceBack();return false;">다 들었어요! 공부 화면으로</a>
+    <a class="act primary" id="bottomAct" href="#" onclick="return daonVoicePrimary();">다 들었어요! 문제 풀기</a>
   </div>
 </div>
 
@@ -906,6 +936,35 @@ button { font-family: inherit; color: inherit; }
   var audioCtx = null, analyser = null, buf = null;
 
   window.__LIP__ = { toggles: 0, mouth: 'closed', mode: 'fallback' };
+
+  // v9 시작하기 직행용 요소
+  var bigPlay = document.getElementById('bigPlay');
+  var donePanel = document.getElementById('donePanel');
+  var doneAgain = document.getElementById('doneAgain');
+  var quickLinks = document.getElementById('quickLinks');
+  var quickConcept = document.getElementById('quickConcept');
+  var quickQuiz = document.getElementById('quickQuiz');
+  var bottomAct = document.getElementById('bottomAct');
+  var CTX = (window.DaonVoice && DaonVoice.context) ? DaonVoice.context() : null;
+  var HAS_TASK = !!(CTX && CTX.taskKey);
+  var AUTOPLAY = !!(CTX && CTX.from === 'start');
+  var doneShown = false;
+  function showBigPlay() { if (bigPlay && !doneShown) bigPlay.classList.add('show'); }
+  function hideBigPlay() { if (bigPlay) bigPlay.classList.remove('show'); }
+  function showDone() {
+    if (doneShown || !HAS_TASK || !donePanel) return;
+    doneShown = true;
+    donePanel.classList.add('show');
+    hideBigPlay();
+  }
+  if (quickLinks && HAS_TASK) {
+    quickLinks.classList.add('show');
+    if (quickConcept) quickConcept.style.display = (CTX.from === 'start') ? '' : 'none';
+  }
+  if (bottomAct) {
+    if (HAS_TASK) { bottomAct.textContent = '다 들었어요! 문제 풀기'; bottomAct.setAttribute('data-testid', 'voice-bottom-quiz'); }
+    else { bottomAct.textContent = '다 들었어요! 공부 화면으로'; bottomAct.setAttribute('data-testid', 'voice-bottom-back'); }
+  }
 
   // ---------- 장면 칩 ----------
   var chBtns = T.map(function (s, i) {
@@ -1109,6 +1168,7 @@ button { font-family: inherit; color: inherit; }
   audio.addEventListener('play', function () {
     started = true;
     playing = true;
+    hideBigPlay();
     teacherBar.classList.add('playing');
     paintState();
     startLoop();
@@ -1131,6 +1191,7 @@ button { font-family: inherit; color: inherit; }
     } else {
       progBar.style.width = '100%';
       paintState();
+      showDone();
     }
   });
 
@@ -1140,6 +1201,10 @@ button { font-family: inherit; color: inherit; }
   });
   avatarBtn.addEventListener('click', function (e) { e.stopPropagation(); togglePlay(); });
   playBtn.addEventListener('click', togglePlay);
+  if (bigPlay) bigPlay.addEventListener('click', function (e) { e.stopPropagation(); togglePlay(); });
+  if (donePanel) donePanel.addEventListener('click', function (e) { e.stopPropagation(); });
+  if (doneAgain) doneAgain.addEventListener('click', function () { if (donePanel) donePanel.classList.remove('show'); doneShown = false; loadSlide(0, true); });
+
   prevBtn.addEventListener('click', function () { loadSlide(idx - 1, playing); });
   nextBtn.addEventListener('click', function () { loadSlide(idx + 1, playing); });
   speedBtn.addEventListener('click', function () {
@@ -1164,6 +1229,18 @@ button { font-family: inherit; color: inherit; }
   setSide('right');
   paintState();
   speedBtn.textContent = '배속 ' + SPEEDS[speedIdx].toFixed(1) + '×';
+
+  // v9: '시작하기'로 바로 들어오면 자동 재생을 시도하고, 막히면 큰 '재생' 버튼을 띄운다.
+  if (AUTOPLAY) {
+    started = true;
+    audio.playbackRate = SPEEDS[speedIdx];
+    var ap = audio.play();
+    if (ap && ap.then) {
+      ap.then(function () { hideBigPlay(); })
+        .catch(function () { playing = false; paintState(); if (!doneShown) showBigPlay(); });
+    }
+    setTimeout(function () { if (!playing && !doneShown && !audio.ended) showBigPlay(); }, 800);
+  }
 })();
 
 </script>
